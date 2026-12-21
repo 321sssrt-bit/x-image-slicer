@@ -7085,6 +7085,102 @@ async function runTests() {
       assert.equal(modernCheck.beforePost, true, 'Entry button should sit right beside Post button');
     });
 
+    // 33. Automatic i18n: follows X page html[lang] for zh / en / ja with zero settings UI
+    await runCase('33_i18n_auto_follows_x_language_zh_en_ja', async (page) => {
+      const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
+      const sampleImg = createPatternPng(800, 200);
+      const samplePath = writeTempFile(tmpDir, 'i18n-sample-800x200.png', sampleImg.buffer);
+
+      const checks = [
+        {
+          lang: 'en',
+          entryAria: 'Slice image (8 by default, 2–20 slices)',
+          title: 'Slice image',
+          dropTitle: 'Choose or drop an image',
+          cancel: 'Cancel',
+          submit: 'Insert',
+          clearMerges: 'Reset',
+          changeFile: 'Change image',
+          dividerAria: 'Merge slice 1 and slice 2',
+          feedbackBadge: 'Ready',
+          feedbackRegex: /Inserted 7 slices, ready to post/
+        },
+        {
+          lang: 'ja',
+          entryAria: '画像を分割（初期 8 枚・2〜20 枚）',
+          title: '画像を分割',
+          dropTitle: '画像を選択またはドロップ',
+          cancel: 'キャンセル',
+          submit: '投稿に挿入',
+          clearMerges: '結合を解除',
+          changeFile: '画像を変更',
+          dividerAria: '1 枚目と 2 枚目を結合',
+          feedbackBadge: '準備完了',
+          feedbackRegex: /7 枚の分割画像を挿入しました（投稿待ち）/
+        },
+        {
+          lang: 'zh-Hans',
+          entryAria: '切图（默认 8 张，可调 2～20 张）',
+          title: '切图',
+          dropTitle: '选择或拖入图片',
+          cancel: '取消',
+          submit: '填入发帖框',
+          clearMerges: '清除合并',
+          changeFile: '更换图片',
+          dividerAria: '合并第 1 张与第 2 张切片',
+          feedbackBadge: '已就绪',
+          feedbackRegex: /已填入 7 张切片，等待发布/
+        }
+      ];
+
+      for (const spec of checks) {
+        await page.evaluate((lang) => {
+          document.documentElement.lang = lang;
+          document.querySelector('#inline-composer [data-testid="attachments"]').innerHTML = '';
+          document.querySelector('#inline-composer [data-x-slicer-feedback="true"]')?.remove();
+          window.__mockX.clearSubmissions();
+        }, spec.lang);
+        await page.waitForTimeout(80);
+
+        assert.equal(await entryBtn.getAttribute('aria-label'), spec.entryAria, `[${spec.lang}] entry aria-label`);
+        await entryBtn.click();
+        const modal = await getModalLocators(page);
+
+        const emptyLabels = await modal.host.evaluate((host) => {
+          const sr = host.shadowRoot;
+          return {
+            title: sr.querySelector('.title')?.textContent?.trim(),
+            dropTitle: sr.querySelector('.drop-title')?.textContent?.trim(),
+            cancel: sr.querySelector('[data-action="cancel"]')?.textContent?.trim(),
+            submit: sr.querySelector('[data-action="submit"]')?.textContent?.trim(),
+            clearMerges: sr.querySelector('[data-action="clear-merges"]')?.textContent?.trim(),
+            changeFile: sr.querySelector('.change-file-text')?.textContent?.trim()
+          };
+        });
+        assert.deepEqual(emptyLabels, {
+          title: spec.title,
+          dropTitle: spec.dropTitle,
+          cancel: spec.cancel,
+          submit: spec.submit,
+          clearMerges: spec.clearMerges,
+          changeFile: spec.changeFile
+        });
+
+        await modal.fileInput.setInputFiles(samplePath);
+        await waitForSlicePreview(page, 8);
+        const firstDividerAria = await modal.host.locator('.slice-divider').first().getAttribute('aria-label');
+        assert.equal(firstDividerAria, spec.dividerAria, `[${spec.lang}] divider aria-label`);
+
+        await modal.host.locator('.slice-divider').first().click();
+        await waitForSlicePreview(page, 7);
+        assert.equal(await modal.clearMergesBtn.isVisible(), true);
+
+        await modal.submitBtn.click();
+        const fb = await waitForComposerFeedback(page, '#inline-composer', 'success', spec.feedbackRegex);
+        assert.equal(fb.badge, spec.feedbackBadge, `[${spec.lang}] feedback badge`);
+      }
+    });
+
     assert.equal(
       unexpectedRequests.length,
       0,

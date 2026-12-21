@@ -2,6 +2,7 @@
   'use strict';
 
   const XSlicer = (globalThis.XSlicer = globalThis.XSlicer || {});
+  const t = (key, vars) => (XSlicer.i18n ? XSlicer.i18n.t(key, vars) : key);
 
   const MIN_SLICE_COUNT = 2;
   const MAX_SLICE_COUNT = 20;
@@ -20,14 +21,14 @@
       return {
         ok: false,
         reason: 'empty-slice-count',
-        message: `切片数量不能为空：请输入 ${MIN_SLICE_COUNT}～${MAX_SLICE_COUNT} 之间的整数。`
+        message: t('countEmpty', { min: MIN_SLICE_COUNT, max: MAX_SLICE_COUNT })
       };
     }
     if (!/^-?\d+$/.test(trimmed)) {
       return {
         ok: false,
         reason: 'non-integer-slice-count',
-        message: `切片数量无效（“${trimmed}”）：请输入 ${MIN_SLICE_COUNT}～${MAX_SLICE_COUNT} 之间的整数，不支持小数、科学计数法或非数字字符。`
+        message: t('countInvalid', { val: trimmed, min: MIN_SLICE_COUNT, max: MAX_SLICE_COUNT })
       };
     }
     const parsed = Number(trimmed);
@@ -35,7 +36,7 @@
       return {
         ok: false,
         reason: 'out-of-range-slice-count',
-        message: `切片数量超出范围（${trimmed}）：请输入 ${MIN_SLICE_COUNT}～${MAX_SLICE_COUNT} 之间的整数。`
+        message: t('countOutOfRange', { val: trimmed, min: MIN_SLICE_COUNT, max: MAX_SLICE_COUNT })
       };
     }
     return { ok: true, value: parsed };
@@ -588,14 +589,11 @@
 
   async function inspectMagicAndHeader(file, headBytes, mimeType) {
     if (looksLikeSvg(headBytes, mimeType)) {
-      throw new ImageValidationError(
-        'unsupported-vector',
-        '不支持 SVG 矢量图，请选择单张静态位图（如 PNG、JPEG、WebP）。'
-      );
+      throw new ImageValidationError('unsupported-vector', t('errSvgUnsupported'));
     }
 
     if (headBytes.length < 8) {
-      throw new ImageValidationError('corrupt-image', '文件过小或已损坏，无法作为静态位图读取。');
+      throw new ImageValidationError('corrupt-image', t('errCorruptSmall'));
     }
 
     // PNG
@@ -621,7 +619,7 @@
     const sig6 = readAscii(headBytes, 0, 6);
     if (sig6 === 'GIF87a' || sig6 === 'GIF89a') {
       if (headBytes.length < 13) {
-        throw new ImageValidationError('corrupt-image', 'GIF 文件头不完整或已损坏。');
+        throw new ImageValidationError('corrupt-image', t('errCorruptGif'));
       }
       const width = readUint16LE(headBytes, 6);
       const height = readUint16LE(headBytes, 8);
@@ -633,10 +631,7 @@
       const form = readAscii(headBytes, 8, 4);
       if (form === 'WEBP') return parseWebpHeader(headBytes);
       if (form === 'AVI ') {
-        throw new ImageValidationError(
-          'unsupported-video',
-          '不支持视频文件（AVI），请选择单张静态位图。'
-        );
+        throw new ImageValidationError('unsupported-video', t('errVideoAvi'));
       }
     }
 
@@ -662,10 +657,7 @@
       headBytes[2] === 0xdf &&
       headBytes[3] === 0xa3
     ) {
-      throw new ImageValidationError(
-        'unsupported-video',
-        '不支持视频文件（WebM），请选择单张静态位图。'
-      );
+      throw new ImageValidationError('unsupported-video', t('errVideoWebm'));
     }
 
     // ISO BMFF (ftyp): MP4 / MOV / AVIF / AVIS / HEIC
@@ -673,10 +665,7 @@
       const boxSize = Math.min(headBytes.length, readUint32BE(headBytes, 0) || 32);
       const brands = readAscii(headBytes, 8, Math.max(4, boxSize - 8));
       if (brands.includes('avis')) {
-        throw new ImageValidationError(
-          'unsupported-animated',
-          '不支持动态图片（AVIF 动画），请选择单张静态位图。'
-        );
+        throw new ImageValidationError('unsupported-animated', t('errAnimatedAvif'));
       }
       if (brands.includes('avif')) {
         return { format: 'avif', mime: 'image/avif', width: null, height: null, animated: false };
@@ -689,21 +678,12 @@
         brands.includes('mif1') ||
         brands.includes('msf1')
       ) {
-        throw new ImageValidationError(
-          'unsupported-format',
-          '不支持 HEIC/HEIF 格式，请先转换为 PNG、JPEG 或 WebP 静态位图。'
-        );
+        throw new ImageValidationError('unsupported-format', t('errHeicUnsupported'));
       }
-      throw new ImageValidationError(
-        'unsupported-video',
-        '不支持视频或该容器格式，请选择单张静态位图（PNG、JPEG、WebP、BMP、静态 GIF、静态 AVIF）。'
-      );
+      throw new ImageValidationError('unsupported-video', t('errContainerUnsupported'));
     }
 
-    throw new ImageValidationError(
-      'unsupported-format',
-      '不支持的文件格式或文件已损坏，请选择单张静态位图（PNG、JPEG、WebP、BMP、静态 GIF、静态 AVIF）。'
-    );
+    throw new ImageValidationError('unsupported-format', t('errFormatUnsupported'));
   }
 
   async function inspectWithStreamingImageDecoder(file, mime, signal = null) {
@@ -754,11 +734,11 @@
     const dividers = Array.from(new Set(mergedDividers || [])).sort((a, b) => a - b);
     for (const k of dividers) {
       if (!Number.isInteger(k) || k < 1 || k >= sliceCount) {
-        throw new ImageValidationError('invalid-merge', `合并的分割线无效（${k}）：${sliceCount} 等分只有第 1～${sliceCount - 1} 条分割线。`);
+        throw new ImageValidationError('invalid-merge', t('errMergeInvalid', { k, count: sliceCount }));
       }
     }
     if (sliceCount - dividers.length < MIN_SLICE_COUNT) {
-      throw new ImageValidationError('invalid-merge', `合并后至少保留 ${MIN_SLICE_COUNT} 张切片。`);
+      throw new ImageValidationError('invalid-merge', t('errMergeMin', { min: MIN_SLICE_COUNT }));
     }
     return dividers;
   }
@@ -1210,22 +1190,22 @@
     if (checkCancelled()) return null;
 
     if (headerInfo.animated === true) {
-      throw new ImageValidationError(
-        'unsupported-animated',
-        '不支持动态图片（APNG / 动态 WebP），请选择单张静态位图。'
-      );
+      throw new ImageValidationError('unsupported-animated', t('errAnimatedGeneric'));
     }
 
     if (headerInfo.width !== null && headerInfo.height !== null) {
       if (headerInfo.width <= 0 || headerInfo.height <= 0) {
-        throw new ImageValidationError('corrupt-image', '图片头声明尺寸无效，无法处理。');
+        throw new ImageValidationError('corrupt-image', t('errInvalidHeaderDims'));
       }
       if (headerInfo.width * headerInfo.height > MAX_INPUT_PIXELS) {
         throw new ImageValidationError(
           'pixel-limit-exceeded',
-          `原图总像素（${headerInfo.width}×${headerInfo.height} = ${(
-            headerInfo.width * headerInfo.height
-          ).toLocaleString()}）超过 ${MAX_INPUT_PIXELS.toLocaleString()} 上限。`
+          t('errPixelsExceeded', {
+            w: headerInfo.width,
+            h: headerInfo.height,
+            pixels: (headerInfo.width * headerInfo.height).toLocaleString(),
+            max: MAX_INPUT_PIXELS.toLocaleString()
+          })
         );
       }
     }
@@ -1238,16 +1218,19 @@
       if (streamMeta.animated) {
         throw new ImageValidationError(
           'unsupported-animated',
-          `不支持动态图片（${headerInfo.format.toUpperCase()} 动画），请选择单张静态位图。`
+          t('errAnimatedFormat', { format: headerInfo.format.toUpperCase() })
         );
       }
       if (streamMeta.codedWidth > 0 && streamMeta.codedHeight > 0) {
         if (streamMeta.codedWidth * streamMeta.codedHeight > MAX_INPUT_PIXELS) {
           throw new ImageValidationError(
             'pixel-limit-exceeded',
-            `原图总像素（${streamMeta.codedWidth}×${streamMeta.codedHeight} = ${(
-              streamMeta.codedWidth * streamMeta.codedHeight
-            ).toLocaleString()}）超过 ${MAX_INPUT_PIXELS.toLocaleString()} 上限。`
+            t('errPixelsExceeded', {
+              w: streamMeta.codedWidth,
+              h: streamMeta.codedHeight,
+              pixels: (streamMeta.codedWidth * streamMeta.codedHeight).toLocaleString(),
+              max: MAX_INPUT_PIXELS.toLocaleString()
+            })
           );
         }
       }
@@ -1258,10 +1241,10 @@
         if (checkCancelled()) return null;
         const frames = countGifFrames(fullBuf);
         if (frames > 1) {
-          throw new ImageValidationError('unsupported-animated', '不支持动态 GIF，请选择单张静态位图。');
+          throw new ImageValidationError('unsupported-animated', t('errAnimatedGif'));
         }
         if (frames === 0) {
-          throw new ImageValidationError('corrupt-image', 'GIF 文件未包含有效图像帧或已损坏。');
+          throw new ImageValidationError('corrupt-image', t('errGifNoFrames'));
         }
       }
     }
@@ -1293,34 +1276,36 @@
       const height = bitmap.height;
 
       if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
-        throw new ImageValidationError('corrupt-image', '图片解码后尺寸无效，无法处理。');
+        throw new ImageValidationError('corrupt-image', t('errInvalidDecodedDims'));
       }
 
       const sourcePixels = width * height;
       if (sourcePixels > MAX_INPUT_PIXELS) {
         throw new ImageValidationError(
           'pixel-limit-exceeded',
-          `原图总像素（${width}×${height} = ${sourcePixels.toLocaleString()}）超过 ${MAX_INPUT_PIXELS.toLocaleString()} 上限。`
+          t('errPixelsExceeded', {
+            w: width,
+            h: height,
+            pixels: sourcePixels.toLocaleString(),
+            max: MAX_INPUT_PIXELS.toLocaleString()
+          })
         );
       }
 
       if (width < sliceCount) {
-        throw new ImageValidationError(
-          'width-too-small',
-          `原图有效宽度为 ${width} 像素，小于 ${sliceCount} 像素，无法等分为 ${sliceCount} 张。`
-        );
+        throw new ImageValidationError('width-too-small', t('errWidthTooSmall', { w: width, count: sliceCount }));
       }
 
       const regions = computeSliceRegions(width, height, sliceCount, mergedDividers);
       for (const region of regions) {
         if (region.width <= 0 || region.height <= 0) {
-          throw new ImageValidationError('zero-dimension', '计算切片时出现零尺寸区域。');
+          throw new ImageValidationError('zero-dimension', t('errZeroDim'));
         }
       }
 
       const sigCtx = sigCanvas.getContext('2d', { willReadFrequently: true });
       if (!sigCtx) {
-        throw new ImageValidationError('canvas-unavailable', '浏览器无法创建图像处理画布。');
+        throw new ImageValidationError('canvas-unavailable', t('errCanvasUnavailable'));
       }
 
       const lMax = Math.max(...regions.map((r) => r.width), height);

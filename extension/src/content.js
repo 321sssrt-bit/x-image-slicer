@@ -2,7 +2,8 @@
   'use strict';
 
   const XSlicer = (globalThis.XSlicer = globalThis.XSlicer || {});
-  const { composerAdapter, modalUi } = XSlicer;
+  const { composerAdapter, modalUi, i18n } = XSlicer;
+  const t = (key, vars) => (i18n ? i18n.t(key, vars) : key);
 
   const ENTRY_ATTR = 'data-x-slicer-entry';
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -126,19 +127,30 @@
     setStyleIfChanged(btn, 'boxShadow', nextShadow);
   }
 
+  function syncButtonLabels(btn) {
+    const nextAria = t('entryAriaLabel');
+    const nextTitle = t('entryTitle');
+    if (btn.getAttribute('aria-label') !== nextAria) {
+      btn.setAttribute('aria-label', nextAria);
+    }
+    if (btn.title !== nextTitle) {
+      btn.title = nextTitle;
+    }
+  }
+
   function syncButtonTheme(btn) {
     const state = buttonStates.get(btn);
     if (!state) return;
     state.theme = resolveToolbarTheme();
     applyButtonVisualState(btn);
+    syncButtonLabels(btn);
   }
 
   function createEntryButton() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.setAttribute(ENTRY_ATTR, 'true');
-    btn.setAttribute('aria-label', '切图（默认 8 张，可调 2～20 张）');
-    btn.title = '切图（左右等分 2～20 张，默认 8 张）';
+    syncButtonLabels(btn);
     btn.style.cssText = [
       'appearance: none',
       `border: 1px solid ${LIGHT_BORDER_COLOR}`,
@@ -360,7 +372,7 @@
     if (document.documentElement) {
       themeObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ['style', 'class']
+        attributeFilter: ['style', 'class', 'lang']
       });
     }
     if (document.body) {

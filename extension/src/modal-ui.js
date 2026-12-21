@@ -775,7 +775,8 @@
     initialError,
     onClose
   }) {
-    const { imageProcessor, composerAdapter, carouselCrop } = XSlicer;
+    const { imageProcessor, composerAdapter, carouselCrop, i18n } = XSlicer;
+    const t = (key, vars) => (i18n ? i18n.t(key, vars) : key);
     const {
       MIN_SLICE_COUNT,
       MAX_SLICE_COUNT,
@@ -803,25 +804,25 @@
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="xslicer-title" tabindex="-1">
         <div class="header">
           <div class="header-left">
-            <button type="button" class="close-btn" data-action="close" aria-label="关闭切图窗口">
+            <button type="button" class="close-btn" data-action="close" aria-label="${t('closeModalAria')}">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M6 6L18 18M18 6L6 18" />
               </svg>
             </button>
-            <h2 class="title" id="xslicer-title">切图</h2>
+            <h2 class="title" id="xslicer-title">${t('modalTitle')}</h2>
           </div>
           <div class="header-right">
             <div class="source-banner" hidden></div>
-            <div class="slice-badge" hidden aria-live="off">左右等分 1×${DEFAULT_SLICE_COUNT}</div>
+            <div class="slice-badge" hidden aria-live="off">${t('sliceBadgeEqual', { count: DEFAULT_SLICE_COUNT })}</div>
           </div>
         </div>
         <div class="body">
           <div class="status" role="status" aria-live="polite" data-tone="neutral" hidden></div>
           <div class="carousel-crop-row" hidden>
             <div class="carousel-crop-summary" id="xslicer-carousel-crop-summary"></div>
-            <button type="button" class="fix-crop-btn" data-action="fix-carousel-crop" hidden>调整为不裁边</button>
+            <button type="button" class="fix-crop-btn" data-action="fix-carousel-crop" hidden>${t('fixCarouselCrop')}</button>
           </div>
-          <div class="preview-strip" aria-label="切片预览列表" tabindex="-1" hidden></div>
+          <div class="preview-strip" aria-label="${t('previewStripAria')}" tabindex="-1" hidden></div>
           <div class="meta-row">
             <div class="file-group" style="flex: 1 1 100%;">
               <input
@@ -829,7 +830,7 @@
                 class="file-input"
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif"
-                aria-label="选择单张静态原图"
+                aria-label="${t('fileInputAria')}"
               />
               <span class="drop-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -838,9 +839,9 @@
                   <path d="M21 15l-5-5L5 20" />
                 </svg>
               </span>
-              <span class="drop-title">选择或拖入图片</span>
+              <span class="drop-title">${t('dropTitle')}</span>
               <span class="drop-sub">PNG · JPG · WebP · GIF · AVIF</span>
-              <span class="change-file-text">更换图片</span>
+              <span class="change-file-text">${t('changeFile')}</span>
             </div>
             <div class="summary" hidden></div>
           </div>
@@ -853,7 +854,7 @@
                   type="button"
                   class="stepper-btn"
                   data-action="decrease-count"
-                  aria-label="减少切片数量"
+                  aria-label="${t('decreaseCountAria')}"
                 >−</button>
                 <input
                   id="xslicer-slice-count"
@@ -861,7 +862,7 @@
                   type="text"
                   inputmode="numeric"
                   role="spinbutton"
-                  aria-label="切片数量"
+                  aria-label="${t('sliceCountAria')}"
                   aria-valuemin="${MIN_SLICE_COUNT}"
                   aria-valuemax="${MAX_SLICE_COUNT}"
                   aria-valuenow="${DEFAULT_SLICE_COUNT}"
@@ -872,17 +873,17 @@
                   type="button"
                   class="stepper-btn"
                   data-action="increase-count"
-                  aria-label="增加切片数量"
+                  aria-label="${t('increaseCountAria')}"
                 >+</button>
               </div>
-              <div class="preset-group" role="group" aria-label="推荐切片数量">
+              <div class="preset-group" role="group" aria-label="${t('presetGroupAria')}">
                 <button
                   type="button"
                   class="preset-btn"
                   data-action="preset-count"
                   data-count="5"
                   aria-pressed="false"
-                  aria-label="推荐切片数量 5 张"
+                  aria-label="${t('presetAria', { count: 5 })}"
                 >5</button>
                 <button
                   type="button"
@@ -890,7 +891,7 @@
                   data-action="preset-count"
                   data-count="8"
                   aria-pressed="true"
-                  aria-label="推荐切片数量 8 张"
+                  aria-label="${t('presetAria', { count: 8 })}"
                 >8</button>
                 <button
                   type="button"
@@ -898,16 +899,16 @@
                   data-action="preset-count"
                   data-count="20"
                   aria-pressed="false"
-                  aria-label="推荐切片数量 20 张"
+                  aria-label="${t('presetAria', { count: 20 })}"
                 >20</button>
               </div>
             </div>
           </div>
           <div class="footer-right">
-            <button type="button" class="btn btn-secondary clear-merges-btn" data-action="clear-merges" hidden disabled>清除合并</button>
-            <button type="button" class="btn btn-secondary" data-action="download-retained-source" hidden>下载保留的来源原图</button>
-            <button type="button" class="btn btn-secondary" data-action="cancel">取消</button>
-            <button type="button" class="btn btn-primary" data-action="submit" aria-describedby="xslicer-carousel-crop-summary" disabled>${isReplaceMode ? '确认替换并填入发帖框' : '填入发帖框'}</button>
+            <button type="button" class="btn btn-secondary clear-merges-btn" data-action="clear-merges" hidden disabled>${t('clearMerges')}</button>
+            <button type="button" class="btn btn-secondary" data-action="download-retained-source" hidden>${t('downloadRetainedSource')}</button>
+            <button type="button" class="btn btn-secondary" data-action="cancel">${t('cancel')}</button>
+            <button type="button" class="btn btn-primary" data-action="submit" aria-describedby="xslicer-carousel-crop-summary" disabled>${isReplaceMode ? t('submitReplace') : t('submitInsert')}</button>
           </div>
         </div>
       </div>
@@ -977,7 +978,7 @@
     // Never 0% or 100%: some of the slice is cut and some still shows
     function describeCrop(crop) {
       const pct = Math.round(crop * 100);
-      return pct < 1 ? '左右裁掉不足 1%' : `左右约裁掉 ${Math.min(pct, 99)}%`;
+      return pct < 1 ? t('cropLessThan1') : t('cropApproxPct', { pct: Math.min(pct, 99) });
     }
 
     function abortActiveTask() {
@@ -1135,9 +1136,9 @@
       syncFileGroupState();
       updateSliceCountVisuals(parseSliceCountInput(sliceCountInput.value));
       submitBtn.disabled = true;
-      submitBtn.textContent = '目标已失效';
-      cancelBtn.textContent = '关闭';
-      setStatus('error', `${reasonMessage} 请关闭窗口并从有效的新建帖子发帖框重新打开切图。`);
+      submitBtn.textContent = t('submitTargetInvalid');
+      cancelBtn.textContent = t('close');
+      setStatus('error', t('targetInvalidatedMsg', { reason: reasonMessage }));
       if (!cancelBtn.disabled) {
         cancelBtn.focus();
       } else {
@@ -1186,8 +1187,8 @@
 
     function formatSliceBadge(count) {
       return mergedDividers.size > 0
-        ? `${count} 等分 · 合并后 ${count - mergedDividers.size} 张`
-        : `左右等分 1×${count}`;
+        ? t('sliceBadgeMerged', { count, outputCount: count - mergedDividers.size })
+        : t('sliceBadgeEqual', { count });
     }
 
     // What to generate: 等分张数 N plus any merged 分割线. outputCount is 切片张数 M = N − merges.
@@ -1208,8 +1209,8 @@
 
     function describeGeneration(plan) {
       return plan.mergedDividers.length > 0
-        ? `正在本地解码并从原图重新生成 ${plan.outputCount} 张切片（${plan.sliceCount} 等分 · 合并后 ${plan.outputCount} 张，可随时取消）...`
-        : `正在本地解码并从原图左右等分为 ${plan.sliceCount} 张切片（可随时取消）...`;
+        ? t('genMerged', { count: plan.sliceCount, outputCount: plan.outputCount })
+        : t('genEqual', { count: plan.sliceCount });
     }
 
     // Disable a control without stranding keyboard focus on it
@@ -1234,7 +1235,7 @@
       const locked = areSliceControlsLocked();
       for (const btn of previewStrip.querySelectorAll('.slice-divider')) {
         setDividerDisabled(btn, locked || atMinimum || mergedDividers.has(Number(btn.getAttribute('data-divider'))));
-        btn.title = atMinimum ? `至少保留 ${MIN_SLICE_COUNT} 张切片，无法继续合并` : '合并相邻两张切片';
+        btn.title = atMinimum ? t('mergeDividerMinTitle', { min: MIN_SLICE_COUNT }) : t('mergeDividerTitle');
       }
       // A line already split back while the preview regenerates has nothing left to undo
       for (const line of previewStrip.querySelectorAll('.merged-divider')) {
@@ -1320,10 +1321,7 @@
           outputAspects(sliceCount, merges)
         );
         if (!extra) {
-          setStatus(
-            'warning',
-            '保留当前合并时找不到不裁边的切法：被裁的合并切片太宽，或旁边没有可再合并的等分区域。可拆窄被裁的切片，或增加等分张数后重新合并；也可以直接填入。'
-          );
+          setStatus('warning', t('cropUnfixableMerged'));
           return;
         }
         // The button hides once the new preview shows whole: focus waits on the regenerating preview
@@ -1349,7 +1347,7 @@
         handleSliceCountChange();
         return;
       }
-      setStatus('warning', `即使切成 ${MAX_SLICE_COUNT} 张，X 网页端仍会裁边（原图太宽）；仍可直接填入。`);
+      setStatus('warning', t('cropUnfixableMax', { max: MAX_SLICE_COUNT }));
     }
 
     function areSliceControlsLocked() {
@@ -1377,7 +1375,7 @@
       } else {
         sliceCountInput.setAttribute('aria-invalid', 'true');
         sliceCountInput.removeAttribute('aria-valuenow');
-        sliceBadge.textContent = '切片数量无效';
+        sliceBadge.textContent = t('sliceBadgeInvalid');
       }
 
       const active = shadow.activeElement;
@@ -1415,21 +1413,30 @@
       const minW = Math.min(...widths);
       const maxW = Math.max(...widths);
       const outH = result.slices[0]?.height ?? 0;
-      const widthLabel = minW === maxW ? String(minW) : `${minW}～${maxW}`;
+      const widthLabel = minW === maxW ? String(minW) : t('widthRange', { min: minW, max: maxW });
       const sliceDimLabel = `${widthLabel} × ${outH} px`;
       const formatUpper = result.format === 'jpeg' ? 'JPEG' : 'PNG';
       const scaleDesc = result.scaled
-        ? `已等比缩小（缩放比例 ${formatScalePercent(result.scale)}）`
-        : '未缩小（保留原切片尺寸）';
+        ? t('scaleScaled', { pct: formatScalePercent(result.scale) })
+        : t('scaleUnscaled');
       const encodingDesc = result.lossy
-        ? `JPEG 有损编码（编码质量参数 ${result.jpegQuality.toFixed(2)}）`
-        : 'PNG 无损编码';
+        ? t('encodeJpeg', { quality: result.jpegQuality.toFixed(2) })
+        : t('encodePng');
 
       const layoutDesc =
         result.mergedDividers.length > 0
-          ? `${result.sliceCount} 等分 · 合并后 ${result.slices.length} 张`
-          : `1×${result.sliceCount}`;
-      summaryEl.textContent = `${result.sourceWidth} × ${result.sourceHeight} px · ${result.slices.length} 张 ${formatUpper} 切片（${layoutDesc}，${sliceDimLabel}） · ${scaleDesc} · ${encodingDesc}`;
+          ? t('layoutMerged', { count: result.sliceCount, outputCount: result.slices.length })
+          : t('layoutEqual', { count: result.sliceCount });
+      summaryEl.textContent = t('summaryLine', {
+        w: result.sourceWidth,
+        h: result.sourceHeight,
+        count: result.slices.length,
+        format: formatUpper,
+        layout: layoutDesc,
+        dims: sliceDimLabel,
+        scale: scaleDesc,
+        encode: encodingDesc
+      });
       summaryEl.hidden = false;
 
       // One frame height for the whole group so merged (wider) slices still line up as a continuous strip
@@ -1441,9 +1448,7 @@
       const cropFractions = carouselCrop.carouselCropFractions(ratios);
       const croppedNumbers = cropFractions.flatMap((crop, i) => (crop > 0 ? [i + 1] : []));
       cropSummaryEl.textContent =
-        croppedNumbers.length > 0
-          ? `按 X 网页端多图轮播，第 ${croppedNumbers.join('、')} 张切片会被居中裁掉左右边缘。`
-          : '';
+        croppedNumbers.length > 0 ? t('cropSummary', { numbers: croppedNumbers }) : '';
       cropRowEl.hidden = croppedNumbers.length === 0;
       cropSummaryEl.removeAttribute('aria-busy');
       fixCropBtn.hidden = !carouselCrop.hasVisibleCrop(ratios);
@@ -1504,8 +1509,8 @@
           line.type = 'button';
           line.className = 'merged-divider';
           line.setAttribute('data-divider', String(k));
-          line.setAttribute('aria-label', `沿第 ${j + 1} 条原有分割线拆回第 ${i + 1} 张切片`);
-          line.title = '沿原有分割线拆回两张切片';
+          line.setAttribute('aria-label', t('unmergeDividerAria', { lineIndex: j + 1, sliceIndex: i + 1 }));
+          line.title = t('unmergeDividerTitle');
           line.style.left = `${x - half}px`;
           line.style.width = `${2 * half}px`;
           line.innerHTML = '<span class="unmerge-mark" aria-hidden="true">＋</span>';
@@ -1517,7 +1522,7 @@
         if (cropFractions[i] > 0) {
           const cropNote = document.createElement('div');
           cropNote.className = 'carousel-crop-note';
-          cropNote.textContent = `按 X 网页端，\n${describeCrop(cropFractions[i])}`;
+          cropNote.textContent = t('cropCardNote', { desc: describeCrop(cropFractions[i]) });
           card.appendChild(cropNote);
         }
         previewStrip.appendChild(card);
@@ -1527,7 +1532,7 @@
           divider.type = 'button';
           divider.className = 'slice-divider';
           divider.setAttribute('data-divider', String(keptDividers[i]));
-          divider.setAttribute('aria-label', `合并第 ${i + 1} 张与第 ${i + 2} 张切片`);
+          divider.setAttribute('aria-label', t('mergeDividerAria', { left: i + 1, right: i + 2 }));
           divider.innerHTML = '<span class="divider-mark" aria-hidden="true">×</span>';
           divider.addEventListener('click', () => mergeDivider(Number(divider.getAttribute('data-divider'))));
           previewStrip.appendChild(divider);
@@ -1577,19 +1582,25 @@
               return;
             }
             if (info.stage === 'decoding') {
-              setStatus('busy', '正在本地解码原图，请稍候（可随时取消或关闭）...');
+              setStatus('busy', t('progressDecoding'));
             } else if (info.stage === 'analyzing') {
-              setStatus('busy', '正在检测原图透明通道（透明图将保留 PNG 透明背景）...');
+              setStatus('busy', t('progressAnalyzing'));
             } else if (info.stage === 'encoding') {
               const formatLabel =
                 info.format === 'jpeg'
-                  ? `JPEG 质量参数 ${info.quality.toFixed(2)}`
+                  ? t('progressJpegLabel', { quality: info.quality.toFixed(2) })
                   : 'PNG';
               const scaleLabel =
-                info.scale < 1 ? `缩放 ${formatScalePercent(info.scale)}` : '原切片尺寸';
+                info.scale < 1 ? t('progressScaleLabel', { pct: formatScalePercent(info.scale) }) : t('progressScaleOriginal');
               setStatus(
                 'busy',
-                `正在本地优化生成 ${info.totalSlices} 张切片（第 ${info.round} 轮 · ${scaleLabel} · ${formatLabel} · 第 ${info.sliceIndex + 1}/${info.totalSlices} 片）...`
+                t('progressEncoding', {
+                  total: info.totalSlices,
+                  round: info.round,
+                  scale: scaleLabel,
+                  format: formatLabel,
+                  index: info.sliceIndex + 1
+                })
               );
             }
           }
@@ -1630,10 +1641,10 @@
         clearPreview();
         if (err?.code === 'width-too-small') {
           sliceCountInput.setAttribute('aria-invalid', 'true');
-          sliceBadge.textContent = '超出原图宽度';
+          sliceBadge.textContent = t('sliceBadgeExceedsWidth');
         } else if (err?.code === 'zero-dimension') {
           sliceCountInput.setAttribute('aria-invalid', 'true');
-          sliceBadge.textContent = '缩放后零尺寸';
+          sliceBadge.textContent = t('sliceBadgeZeroDim');
         }
         const isRecoverableCountErr =
           err?.code === 'width-too-small' ||
@@ -1648,24 +1659,18 @@
           if (isReplaceMode) {
             sliceCountInput.disabled = true;
             updateSliceCountVisuals(parseSliceCountInput(sliceCountInput.value));
-            cancelBtn.textContent = '关闭';
-            setStatus(
-              'error',
-              `${err?.message || '处理图片时发生未知错误'} 已保留发帖框原附件与文案（未移除也未替换）。请关闭窗口并在发帖框中手动移除原附件后，改用本地原文件切图。`
-            );
+            cancelBtn.textContent = t('close');
+            setStatus('error', `${err?.message || t('unknownError')} ${t('replaceErrorSuffix')}`);
             cancelBtn.focus();
             return;
           }
           updateSliceCountVisuals(parseSliceCountInput(sliceCountInput.value));
         }
         if (isReplaceMode && isRecoverableCountErr) {
-          setStatus(
-            'error',
-            `${err?.message || '当前切片数量无法生成。'} 已保留发帖框原附件与文案（未移除也未替换），请调整切片数量后重试。`
-          );
+          setStatus('error', `${err?.message || t('countUnavailableFallback')} ${t('replaceCountErrorSuffix')}`);
           return;
         }
-        setStatus('error', err?.message || '处理图片时发生未知错误，请更换图片后重试。');
+        setStatus('error', err?.message || t('unknownErrorRetry'));
       } finally {
         if (activeAbortController === controller) {
           activeAbortController = null;
@@ -1725,12 +1730,7 @@
       }
 
       if (!currentFile) {
-        setStatus(
-          'neutral',
-          isReplaceMode
-            ? '发帖框内图片不支持切分，请关闭后改用本地原图。'
-            : ''
-        );
+        setStatus('neutral', isReplaceMode ? t('replaceUnsupported') : '');
         return;
       }
 
@@ -1792,7 +1792,7 @@
       if (files.length > 1) {
         currentFile = null;
         syncFileGroupState();
-        setStatus('error', '一次只能选择 1 张原图。');
+        setStatus('error', t('singleFileOnly'));
         return;
       }
 
@@ -1821,10 +1821,7 @@
       ) {
         clearPreview();
         updateSliceCountVisuals(countCheck);
-        setStatus(
-          'error',
-          countCheck.ok ? '切片数量与当前预览不一致，请等待重新生成后再提交。' : countCheck.message
-        );
+        setStatus('error', countCheck.ok ? t('previewMismatch') : countCheck.message);
         return;
       }
 
@@ -1885,21 +1882,21 @@
       setStatus(
         'busy',
         isReplaceMode
-          ? `正在移除发帖框内原附件并替换为 ${expectedCount} 张切片，请勿重复操作...`
-          : `正在向绑定的发帖框填入 ${expectedCount} 张切片，请勿重复操作...`
+          ? t('submittingReplace', { count: expectedCount })
+          : t('submittingInsert', { count: expectedCount })
       );
 
       const submitCallbacks = {
         onProgress(stage, readyCount, totalExpected) {
           if (isClosed || uploadReadyDispatched) return;
           if (stage === 'removing') {
-            setStatus('busy', `正在移除原附件，准备填入 ${totalExpected} 张切片，请勿重复操作...`);
+            setStatus('busy', t('progressRemoving', { total: totalExpected }));
           } else if (stage === 'uploading') {
-            setStatus('busy', `上传中：已就绪 ${readyCount} / ${totalExpected} 张切片，等待全部上传完成...`);
+            setStatus('busy', t('progressUploading', { ready: readyCount, total: totalExpected }));
           } else if (stage === 'partial') {
-            setStatus('busy', `正在等待发帖框确认附件（当前 ${readyCount} / ${totalExpected} 张）...`);
+            setStatus('busy', t('progressPartial', { ready: readyCount, total: totalExpected }));
           } else if (stage === 'verifying') {
-            setStatus('busy', `正在确认 ${totalExpected} 张切片的上传就绪状态...`);
+            setStatus('busy', t('progressConfirming', { total: totalExpected }));
           }
         },
         onUploadReady(info) {
@@ -1909,12 +1906,12 @@
           submitBtn.removeAttribute('aria-busy');
           cancelBtn.disabled = false;
           closeBtn.disabled = false;
-          const replaceNote = isReplaceMode ? '（已替换原附件）' : '';
-          const draftNote = info.hasDraft ? '（已保留原有文案）' : '';
+          const replaceNote = isReplaceMode ? t('replaceNote') : '';
+          const draftNote = info.hasDraft ? t('draftNote') : '';
           composerAdapter.showComposerFeedback(binding, {
             token: feedbackToken,
             tone: 'warning',
-            message: `上传完成，共 ${info.count} 张${replaceNote}，请检查顺序后再发布${draftNote}。`,
+            message: t('uploadDoneCheckOrder', { count: info.count, replaceNote, draftNote }),
             watchAttachments: false,
             expectedCount: info.count
           });
@@ -1988,8 +1985,8 @@
       if (outcome.ok) {
         submissionFinished = true;
         submitBtn.disabled = true;
-        submitBtn.textContent = isReplaceMode ? '已替换，等待发布' : '已填入，等待发布';
-        cancelBtn.textContent = '关闭';
+        submitBtn.textContent = isReplaceMode ? t('submitReplaced') : t('submitInserted');
+        cancelBtn.textContent = t('close');
         setStatus('success', outcome.message);
         cancelBtn.focus();
       } else {
@@ -2004,8 +2001,8 @@
         submissionFinished = true;
         submitBtn.disabled = true;
         const isUnconfirmedStatus = outcome.reason === 'upload-status-unconfirmed';
-        submitBtn.textContent = isUnconfirmedStatus ? '暂无法确认' : '本次未完成';
-        cancelBtn.textContent = '关闭';
+        submitBtn.textContent = isUnconfirmedStatus ? t('submitUnconfirmed') : t('submitFailed');
+        cancelBtn.textContent = t('close');
 
         if (isReplaceMode && (outcome.originalRemoved || outcome.originalRemovalUncertain)) {
           retainedSourceFile = currentFile || inComposerSource?.sourceFile || null;
@@ -2013,13 +2010,15 @@
             typeof outcome.currentAttachmentCount === 'number'
               ? outcome.currentAttachmentCount
               : composerAdapter.countCurrentAttachments(binding);
-          const retainedGuide = retainedSourceFile
-            ? '本次来源原图仅保存在当前窗口会话内存中（关闭窗口即释放，不做持久化存储），您可点击下方“下载保留的来源原图”保存后再到发帖框手动补传或调整。'
-            : '原有文案与现存附件均已保留，请到发帖框手动核对处理。';
+          const retainedGuide = retainedSourceFile ? t('retainedGuide') : t('manualCheckGuide');
           const statusPrefix = outcome.originalRemoved
-            ? `原附件已从发帖框移除，但后续切片提交或上传未完成（当前发帖框内共有 ${countNow} 张附件）。`
-            : `已触发移除原附件，但无法确认原附件是否已安全移除（当前发帖框内可见 ${countNow} 张附件，平台可能仍在延迟处理或状态已变化）。`;
-          const postRemoveMsg = `${statusPrefix}${outcome.message} 扩展不会自动重新上传原图、不会清空现有附件或部分成功的切片，也不会整组重传；原有文案已保留。${retainedGuide}`;
+            ? t('postRemoveConfirmed', { count: countNow })
+            : t('postRemoveUncertain', { count: countNow });
+          const postRemoveMsg = t('postRemoveFull', {
+            prefix: statusPrefix,
+            message: outcome.message,
+            guide: retainedGuide
+          });
           if (retainedSourceFile) {
             downloadRetainedBtn.hidden = false;
             downloadRetainedBtn.disabled = false;
@@ -2272,7 +2271,7 @@
       sliceCountInput.disabled = true;
       syncFileGroupState();
       updateSliceCountVisuals({ ok: true, value: DEFAULT_SLICE_COUNT });
-      cancelBtn.textContent = '关闭';
+      cancelBtn.textContent = t('close');
       setStatus('error', initialError);
       cancelBtn.focus();
     } else if (isReplaceMode) {
@@ -2284,7 +2283,7 @@
           ? ` · ${inComposerSource.naturalWidth}×${inComposerSource.naturalHeight}`
           : '';
       sourceBannerEl.hidden = false;
-      sourceBannerEl.textContent = `发帖框原图 · ${sourceName}${dimText}`;
+      sourceBannerEl.textContent = t('sourceBanner', { name: sourceName, dimText });
       sourceBannerEl.title = sourceBannerEl.textContent;
       updateSliceCountVisuals({ ok: true, value: DEFAULT_SLICE_COUNT });
       sliceCountInput.focus();

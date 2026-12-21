@@ -2,6 +2,7 @@
   'use strict';
 
   const XSlicer = (globalThis.XSlicer = globalThis.XSlicer || {});
+  const t = (key, vars) => (XSlicer.i18n ? XSlicer.i18n.t(key, vars) : key);
 
   const POST_BUTTON_SELECTOR = '[data-testid="tweetButtonInline"], [data-testid="tweetButton"]';
 
@@ -257,7 +258,7 @@
       return {
         ok: false,
         reason: 'target-lost',
-        message: '目标发帖框已关闭、被移除或已失效，已停止操作（不会转投其他发帖框）。'
+        message: t('targetLost')
       };
     }
 
@@ -269,7 +270,7 @@
       return {
         ok: false,
         reason: 'target-lost',
-        message: '目标发帖框已关闭、被隐藏或已失效，已停止操作（不会转投其他发帖框）。'
+        message: t('targetHidden')
       };
     }
 
@@ -280,7 +281,7 @@
       return {
         ok: false,
         reason: 'target-ambiguous',
-        message: '目标发帖框标识发生变化，无法确认唯一目标，已停止操作以防误投。'
+        message: t('targetIdentityChanged')
       };
     }
 
@@ -304,7 +305,7 @@
       return {
         ok: false,
         reason: 'target-ambiguous',
-        message: '目标发帖框结构变化或无法唯一识别，已停止操作以防误投。'
+        message: t('targetStructureChanged')
       };
     }
 
@@ -312,7 +313,7 @@
       return {
         ok: false,
         reason: 'not-new-post',
-        message: '当前目标已不再是新建帖子发帖框，已停止操作。'
+        message: t('targetNotNewPost')
       };
     }
 
@@ -430,7 +431,7 @@
       return {
         ok: false,
         reason: 'has-poll',
-        message: '当前发帖框已添加投票（与图片互斥），请先手动移除投票后再使用切图。'
+        message: t('conflictPoll')
       };
     }
 
@@ -438,7 +439,7 @@
       return {
         ok: false,
         reason: 'has-media',
-        message: '当前发帖框已有媒体附件（图片、视频或 GIF），请先手动清空现有附件后再试（不会自动覆盖或混入）。'
+        message: t('conflictMedia')
       };
     }
 
@@ -1435,10 +1436,10 @@
   }
 
   function getFeedbackBadgeLabel(tone) {
-    if (tone === 'success') return '已就绪';
-    if (tone === 'warning') return '请核对';
-    if (tone === 'error') return '注意';
-    return '切图状态';
+    if (tone === 'success') return t('badgeSuccess');
+    if (tone === 'warning') return t('badgeWarning');
+    if (tone === 'error') return t('badgeError');
+    return t('badgeDefault');
   }
 
   function showComposerFeedback(binding, options = {}) {
@@ -1482,7 +1483,7 @@
           <span class="feedback-badge"></span>
           <span class="feedback-text"></span>
         </div>
-        <button type="button" class="feedback-close" aria-label="关闭切图结果提示">&times;</button>
+        <button type="button" class="feedback-close" aria-label="${t('feedbackCloseAria')}">&times;</button>
       `;
       const closeBtn = box.querySelector('.feedback-close');
       closeBtn.addEventListener('click', (event) => {
@@ -1570,7 +1571,7 @@
           box.setAttribute('role', 'status');
           box.setAttribute('aria-live', 'polite');
           badgeEl.textContent = getFeedbackBadgeLabel('warning');
-          textEl.textContent = `检测到发帖框附件已变化（当前 ${current.items.length} 项），原切图填入结果不再适用，请手动核对后再发布。`;
+          textEl.textContent = t('feedbackAttachmentsChanged', { count: current.items.length });
         }
       };
 
@@ -1601,7 +1602,7 @@
           box.setAttribute('role', 'status');
           box.setAttribute('aria-live', 'polite');
           badgeEl.textContent = getFeedbackBadgeLabel('warning');
-          textEl.textContent = '检测到发帖框有新的文件变动，原切图填入结果已失效，请手动核对后再发布。';
+          textEl.textContent = t('feedbackFileInputChanged');
         }
       };
       root.addEventListener('change', onRootChange, true);
@@ -1755,10 +1756,7 @@
             ok: false,
             uploadCompleted: uploadReadyFired,
             reason: 'draft-changed-during-upload',
-            message:
-              preSubmitDraftText.length > 0
-                ? `未完成：检测到目标发帖框中的原有文案在${stageLabel}发生变化或丢失，无法确认草稿完整保留。扩展已立即停止确认并保留页面现状（未覆盖内容，也未自动重传或删除附件），请手动核对发帖框。`
-                : `未完成：检测到目标发帖框中的正文内容在${stageLabel}发生意外变化，已立即停止确认并保留页面现状，请手动核对发帖框。`
+            message: t('draftChangedStage', { hasDraft: preSubmitDraftText.length > 0, stage: stageLabel })
           };
         }
 
@@ -1767,12 +1765,8 @@
 
       function buildOrderMismatchOutcome(reason, detailMsg, readyCount) {
         const hasDraft = preSubmitDraftText.length > 0;
-        const draftPart = hasDraft ? '，已保留原有文案' : '';
+        const draftPart = hasDraft ? t('draftPartComma') : '';
         const isContentMismatch = reason === 'visual-content-mismatch';
-        const issueLabel = isContentMismatch ? '检测到切片内容或顺序异常' : '检测到切片顺序错误';
-        const guide = isContentMismatch
-          ? '请在发帖框中手动核对切片画面与顺序后再发布（扩展未自动重传或删除已有附件）。'
-          : '请在发帖框中手动检查并调整附件顺序后再发布（扩展未自动重传或删除已有附件）。';
         return {
           ok: false,
           uploadCompleted: true,
@@ -1780,13 +1774,18 @@
           count: readyCount,
           hasDraft,
           reason,
-          message: `上传已完成（共 ${readyCount} 张${draftPart}），但${issueLabel}：${detailMsg} ${guide}`
+          message: t('orderMismatchSummary', {
+            ready: readyCount,
+            draftPart,
+            isContent: isContentMismatch,
+            detail: detailMsg
+          })
         };
       }
 
       function buildOrderUnconfirmedOutcome(detailMsg, readyCount) {
         const hasDraft = preSubmitDraftText.length > 0;
-        const draftPart = hasDraft ? '（已保留原有文案）' : '';
+        const draftPart = hasDraft ? t('draftNote') : '';
         return {
           ok: true,
           uploadCompleted: true,
@@ -1794,7 +1793,11 @@
           count: readyCount,
           hasDraft,
           reason: 'order-unconfirmed',
-          message: `上传完成，共 ${readyCount} 张，请检查顺序后再发布${draftPart}。${detailMsg}`
+          message: t('orderUnconfirmedSummary', {
+            ready: readyCount,
+            draftPart,
+            detail: detailMsg
+          })
         };
       }
 
@@ -1840,7 +1843,7 @@
         const elapsed = now - startTime;
 
         const preGuardFail = verifyDraftAndConflictState(
-          evaluatingOrder || uploadReadyFired ? '校验期间' : '填入过程中'
+          evaluatingOrder || uploadReadyFired ? t('stageChecking') : t('stageFilling')
         );
         if (preGuardFail) {
           finish(preGuardFail);
@@ -2064,7 +2067,7 @@
             if (settled) return;
 
             // Re-verify target integrity, draft preservation, attachment state, and visual layout after async order check
-            const postGuardFail = verifyDraftAndConflictState('校验期间');
+            const postGuardFail = verifyDraftAndConflictState(t('stageChecking'));
             if (postGuardFail) {
               finish(postGuardFail);
               return;
@@ -2142,15 +2145,15 @@
               return;
             }
 
-            const replaceLabel = isReplacement ? '（已替换原附件）' : '';
-            const draftLabel = preSubmitDraftText.length > 0 ? '（已保留原有文案）' : '';
+            const replaceLabel = isReplacement ? t('replaceNote') : '';
+            const draftLabel = preSubmitDraftText.length > 0 ? t('draftNote') : '';
             finish({
               ok: true,
               uploadCompleted: true,
               orderStatus: 'confirmed',
               count: readyCount,
               hasDraft: preSubmitDraftText.length > 0,
-              message: `已填入 ${readyCount} 张切片${replaceLabel}，等待发布${draftLabel}`
+              message: t('feedbackSuccess', { count: readyCount, replaceLabel, draftLabel })
             });
           } finally {
             evaluatingOrder = false;
@@ -2188,7 +2191,7 @@
 
   const REMOVE_MEDIA_LABEL_PATTERN =
     /(remove(\s*(media|image|photo|attachment))?|移除(\s*(媒体|媒體|图片|圖片|附件))?|删除(\s*(媒体|媒體|图片|圖片|附件))?|刪除(\s*(媒体|媒體|图片|圖片|附件))?|メディアを削除|미디어\s*삭제|supprimer(\s*le\s*m[eé]dia)?|eliminar(\s*(archivo\s*)?multimedia)?|medien\s*entfernen)/i;
-  const EXCLUDED_REMOVE_LABEL_PATTERN = /(gif|video|poll|视频|影片|投票|切图|结果提示)/i;
+  const EXCLUDED_REMOVE_LABEL_PATTERN = /(gif|video|poll|视频|影片|投票|切图|结果提示|動画|アンケート|画像を分割|通知|slice|dismiss)/i;
   const EDIT_MEDIA_LABEL_PATTERN = /^(edit(\s*media)?|编辑(\s*媒体)?|編輯(\s*媒體)?|alt|添加描述|新增說明)/i;
 
   function resolveElementNode(node) {

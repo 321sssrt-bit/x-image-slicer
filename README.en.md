@@ -1,7 +1,7 @@
 # <img src="extension/icons/icon-128.png" width="36" height="36" align="top" alt="X Image Slicer icon" /> X Image Slicer
 
 > **Stop slicing panoramas in Photoshop, exporting 20 files, fighting scrambled upload order, and hitting X's 5MB file limit.**  
-> A 100% client-side Chrome / Edge extension built for X (Twitter) horizontal multi-image carousels: split up to **500MP** panoramas via **Equal or Free Split** into **2–20 seamless slices**, preview **X carousel crop warnings**, and auto-fill them directly into the post composer.
+> A 100% client-side Chrome / Edge extension built for X (Twitter) horizontal multi-image carousels: split up to **500MP** panoramas into **2–20 seamless slices** with direct divider merge & unmerge, **X carousel crop hints**, automatic **English / Japanese / Chinese** UI language matching, and one-click auto-fill into the post composer.
 
 [![CI](https://github.com/321sssrt-bit/x-image-slicer/actions/workflows/ci.yml/badge.svg)](https://github.com/321sssrt-bit/x-image-slicer/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -48,8 +48,8 @@ Fixed-size 3-band compact modal with zero jump between empty/preview/merged stat
 ## ✨ Key Features
 
 - 🧩 **Zero-Context-Switch & In-Composer Slicing**: Lives right inside the X post composer toolbar. Pick a local photo or **directly split and replace a single image already pasted/dragged into the composer**, while shielding X page keyboard shortcuts inside the modal.
-- ✂️ **Compact X-Styled Modal (Direct Merge & Unmerge)**: `24×24px` scissors icon button sits cleanly beside X's Post button and adapts to Light / Dim / Lights Out themes; click or use the keyboard on any divider to **merge adjacent slices, unmerge along original dividers, or clear merges**—always re-slicing from original coordinates with no mode switch required.
-- 📐 **X Web Carousel Crop Hints & One-Click Fix**: Models X web's actual multi-image carousel sizing in the preview, marking side-cropped regions and approximate crop percentage—plus a one-click **"调整为不裁边" (Fix to Uncropped)** button.
+- ✂️ **Compact X-Styled Modal (Direct Merge & Unmerge)**: `24×24px` scissors icon button sits cleanly beside X's Post button and automatically matches X's theme (Light / Dim / Lights Out) and language (**English / 日本語 / 简体中文**); click or use the keyboard on any divider to **merge adjacent slices, unmerge along original dividers, or clear merges**—always re-slicing from original coordinates with no mode switch required.
+- 📐 **X Web Carousel Crop Hints & One-Click Fix**: Models X web's actual multi-image carousel sizing in the preview, marking side-cropped regions and approximate crop percentage—plus a one-click **"Fix crop"** button.
 - 🚀 **500MP Large-Image Engine (Slice First, Optimize Per-Slice)**: Handles medium-format 100MP–400MP pixel-shift photos effortlessly (`8958×6710` 60MP photo sliced in **0.8s**, 101.8MP photo into 8 slices in **0.75s**). Slices in original coordinates before optimizing each slice to `≤4096px` and `≤4.5MB`—preferring lossless PNG (preserving transparency) or `0.90` high-grade JPEG.
 - 🎯 **5 / 8 / 20 Golden Presets & Compact True-Aspect Preview**: Opens at `8` slices by default with one-click **5 / 8 / 20** presets in the footer (adjustable from `2` to `20`), showing a cohesive true-aspect preview strip with per-slice pixel & size tooltips.
 - 📝 **Draft Protection & Smart Upload Verification**: Preserves existing text, emojis, `#hashtags`, and `@mentions`; ignores unrelated character-counter progress rings, verifies X's 4-photo 2×2 grid in reading order, auto-closes the modal once all slices are ready, and writes verification status back to the composer.
@@ -57,23 +57,7 @@ Fixed-size 3-band compact modal with zero jump between empty/preview/merged stat
 
 ---
 
-## 🎬 Live Demos: Golden Presets in Action
-
-### `1×5` Centered Subject (City Dusk)
-**Default 8 → 1-Click 5 Slices**: Places the glowing golden landmark dead-center in Slice #3
-
-<p align="center">
-  <img src="docs/slice-5.gif" width="720" alt="1x5 City Dusk Slicing Demo" />
-</p>
-
-### `1×20` Full-Limit Scroll (Sunset Cloud Sea)
-**Fills X's 20-Image Limit**: Seamless scroll from deep twilight indigo to golden sunset
-
-<p align="center">
-  <img src="docs/slice-20.gif" width="720" alt="1x20 Sunset Cloud Sea Slicing Demo" />
-</p>
-
-### 💡 Quick Reference: Recommended Slice Counts
+## 💡 Quick Reference: Recommended Slice Counts
 
 | Preset | Layout | Best For & Visual Effect |
 | :---: | :---: | :--- |
@@ -99,7 +83,7 @@ Prerequisites: Node.js ≥ 18.
 ```bash
 npm install
 npx playwright install chromium
-npm test      # Run all 32 Playwright E2E test cases
+npm test      # Run all 33 Playwright E2E test cases
 npm run pack  # Build clean release bundle dist/x-image-slicer-v0.1.2.zip
 ```
 

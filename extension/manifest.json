@@ -26,6 +26,7 @@
         "https://twitter.com/*"
       ],
       "js": [
+        "src/i18n.js",
         "src/image-processor.js",
         "src/composer-adapter.js",
         "src/carousel-crop.js",
