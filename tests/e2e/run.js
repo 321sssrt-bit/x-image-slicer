@@ -107,8 +107,7 @@ async function getModalLocators(page) {
     presetBtns: host.locator('[data-action="preset-count"]'),
     presetBtn: (n) => host.locator(`[data-action="preset-count"][data-count="${n}"]`),
     sliceBadge: host.locator('.slice-badge'),
-    splitModeBtn: (mode) => host.locator(`[data-action="split-mode"][data-split-mode="${mode}"]`),
-    clearMergesBtn: host.getByRole('button', { name: '清除合并' }),
+    clearMergesBtn: host.locator('[data-action="clear-merges"]'),
     status: host.locator('.status'),
     summary: host.locator('.summary'),
     cards: host.locator('.slice-card'),
@@ -281,18 +280,25 @@ async function runTests() {
         'Quote post composer should not receive 切图 entry button'
       );
 
-      // Verify entry button sits inside ScrollSnap-List and not after Post button
-      const inToolbarList = await page.locator(
-        '#inline-composer [data-testid="ScrollSnap-List"] button[data-x-slicer-entry="true"]'
-      ).count();
-      assert.equal(inToolbarList, 1);
+      // Verify entry button sits inside toolBar directly before Post button (outside ScrollSnap-List)
+      const placement = await page.evaluate(() => {
+        const toolbar = document.querySelector('#inline-composer [data-testid="toolBar"]');
+        const entry = toolbar?.querySelector('button[data-x-slicer-entry="true"]');
+        const post = toolbar?.querySelector('[data-testid="tweetButtonInline"]');
+        return {
+          inToolbar: Boolean(entry && entry.parentElement === toolbar),
+          inScrollList: Boolean(entry?.closest('[data-testid="ScrollSnap-List"]')),
+          beforePost: Boolean(entry && post && entry.nextElementSibling === post)
+        };
+      });
+      assert.deepEqual(placement, { inToolbar: true, inScrollList: false, beforePost: true });
 
       await page.locator('#inline-composer button[data-x-slicer-entry="true"]').click();
       const modal = await getModalLocators(page);
 
       await assert.doesNotReject(() => modal.dialog.waitFor({ state: 'visible' }));
       const titleText = await modal.dialog.locator('.title').textContent();
-      assert.match(titleText, /默认 8 张/);
+      assert.match(titleText, /切图/);
 
       const preSelectReqCount = allRemoteRequests.length;
       await modal.fileInput.setInputFiles(imgPath);
@@ -322,7 +328,7 @@ async function runTests() {
             naturalHeight: img.naturalHeight,
             frameWidth: rect.width,
             frameHeight: rect.height,
-            metaText: card.querySelector('.slice-meta').textContent,
+            metaText: card.title,
             blobBytes: Array.from(new Uint8Array(blobBuf))
           });
         }
@@ -1435,7 +1441,7 @@ async function runTests() {
             h: img.naturalHeight,
             frameW: frame.width,
             frameH: frame.height,
-            metaText: c.querySelector('.slice-meta').textContent,
+            metaText: c.title,
             bytes: Array.from(new Uint8Array(buf))
           });
         }
@@ -3106,7 +3112,7 @@ async function runTests() {
             h: img.naturalHeight,
             size: buf.byteLength,
             sha256,
-            meta: card.querySelector('.slice-meta').textContent
+            meta: card.title
           });
         }
         return out;
@@ -5355,194 +5361,49 @@ async function runTests() {
       assert.equal((await page.evaluate(() => window.__mockX.getState())).publishClicks.length, 0);
     });
 
-    // 25. Split mode toggle (等分 / 自由) in both entries + extension-local memory of the last-used mode only
-    await runCase('25_split_mode_toggle_and_split_mode_memory', async (page) => {
-      try {
-        const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
-        const expectMode = async (modal, mode) => {
-          const other = mode === 'equal' ? 'free' : 'equal';
-          assert.equal(await modal.splitModeBtn(mode).getAttribute('aria-pressed'), 'true', `${mode} should be active`);
-          assert.equal(await modal.splitModeBtn(other).getAttribute('aria-pressed'), 'false', `${other} should be inactive`);
-        };
-        const expectNoPageStorage = async () => {
-          assert.deepEqual(await auditPageStorage(page), { localLen: 0, sessionLen: 0, dbCount: 0 });
-        };
+    // 25. Unified slicing UI: no 等分 / 自由 mode toggle, zero page storage, dividers available immediately
+    await runCase('25_unified_slicing_no_mode_toggle_and_zero_storage', async (page) => {
+      const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
+      const expectNoPageStorage = async () => {
+        assert.deepEqual(await auditPageStorage(page), { localLen: 0, sessionLen: 0, dbCount: 0 });
+      };
 
-        // 25a. First open defaults to 左右等分, both toggles available
-        await entryBtn.click();
-        let modal = await getModalLocators(page);
-        assert.equal(await modal.splitModeBtn('equal').textContent(), '等分');
-        assert.equal(await modal.splitModeBtn('free').textContent(), '自由');
-        assert.equal(await modal.splitModeBtn('equal').isEnabled(), true);
-        assert.equal(await modal.splitModeBtn('free').isEnabled(), true);
-        await expectMode(modal, 'equal');
-        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
+      await entryBtn.click();
+      const modal = await getModalLocators(page);
+      assert.equal(await modal.host.locator('[data-action="split-mode"]').count(), 0, 'No split-mode toggle');
+      assert.equal(await modal.clearMergesBtn.isVisible(), false, '清除合并 hidden until a merge exists');
+      assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
 
-        // 25b. Free mode shows 等分张数 and 切片张数, and preview + fill still work (N = 5 here)
-        await modal.splitModeBtn('free').click();
-        await expectMode(modal, 'free');
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+      const pat = createPatternPng(197, 80);
+      const patPath = writeTempFile(tmpDir, 'unified-197x80.png', pat.buffer);
+      await modal.fileInput.setInputFiles(patPath);
+      await waitForSlicePreview(page, 8);
+      assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
+      assert.equal(await modal.host.locator('.slice-divider').count(), 7);
 
-        const pat = createPatternPng(197, 80);
-        const patPath = writeTempFile(tmpDir, 'split-mode-197x80.png', pat.buffer);
-        await modal.fileInput.setInputFiles(patPath);
-        await modal.cards.nth(7).waitFor({ state: 'visible' });
-        assert.equal(await modal.cards.count(), 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+      await modal.presetBtn(5).click();
+      await waitForSlicePreview(page, 5);
+      assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×5');
+      assert.equal(await modal.host.locator('.slice-divider').count(), 4);
 
-        await modal.presetBtn(5).click();
-        await page.waitForFunction(() => {
-          const sr = document.querySelector('#x-slicer-modal-host')?.shadowRoot;
-          return sr?.querySelectorAll('.slice-card').length === 5 && sr.querySelector('.status')?.getAttribute('data-tone') === 'success';
-        });
-        assert.equal(await modal.sliceBadge.textContent(), '5 等分 · 合并后 5 张');
-        await expectMode(modal, 'free');
-        await modal.submitBtn.click();
-        await waitForComposerFeedback(page, '#inline-composer', 'success', /已填入 5 张切片，等待发布/);
-        const st25b = await page.evaluate(() => window.__mockX.getState());
-        assert.equal(st25b.submissions.length, 1);
-        assert.equal(st25b.submissions[0].count, 5);
-        reassembleAndVerifyPngSlices(
-          st25b.submissions[0].files.map((f) => Buffer.from(f.bytes)),
-          pat.rgba,
-          pat.width,
-          pat.height
-        );
-        await expectNoPageStorage();
-        assert.deepEqual(
-          await evaluateInExtensionWorld(page, `chrome.storage.local.get(null).then((all) => Object.keys(all))`),
-          ['splitMode'],
-          'Extension storage must hold only the split mode'
-        );
-
-        // 25c. Reopen goes straight to 自由, but 等分张数 resets to 8 with no leftover image or slices
-        await page.evaluate(() => {
-          document.querySelector('#inline-composer [data-testid="attachments"]').innerHTML = '';
-          document.querySelector('#inline-composer [data-x-slicer-feedback="true"]')?.remove();
-          window.__mockX.clearSubmissions();
-        });
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'free');
-        assert.equal(await modal.sliceCountInput.inputValue(), '8');
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
-        assert.equal(await modal.cards.count(), 0);
-        assert.equal(await modal.fileInput.inputValue(), '');
-        assert.equal(await modal.submitBtn.isDisabled(), true);
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-
-        // 25d. Page reload keeps 自由 with a fresh 8 and nothing left over; in-composer entry fills in free mode too
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('#inline-composer button[data-x-slicer-entry="true"]');
-        await expectNoPageStorage();
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'free');
-        assert.equal(await modal.sliceCountInput.inputValue(), '8');
-        assert.equal(await modal.cards.count(), 0);
-        assert.equal(await modal.fileInput.inputValue(), '');
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-
-        const pat240 = createPatternPng(240, 80);
-        await page.evaluate((bytes) => {
-          window.__mockX.setComposerText('inline', '自由切分框内切图保留文案 #free');
-          window.__mockX.configureUserSingleUpload('inline', { removeAriaLabel: 'Remove media' });
-          window.__mockX.triggerDropFileBytes('inline', bytes, 'free-240x80.png', 'image/png');
-        }, Array.from(pat240.buffer));
-        await page.waitForSelector('#inline-composer [data-testid="attachmentItem"] img');
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'free');
-        assert.equal(await modal.sourceBanner.isVisible(), true);
-        await page.waitForFunction(() => {
-          const sr = document.querySelector('#x-slicer-modal-host')?.shadowRoot;
-          return sr?.querySelectorAll('.slice-card').length === 8 && sr.querySelector('.status')?.getAttribute('data-tone') === 'success';
-        });
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
-        assert.equal(await modal.splitModeBtn('equal').isEnabled(), true);
-        await modal.submitBtn.click();
-        await waitForComposerFeedback(
-          page,
-          '#inline-composer',
-          'success',
-          /已填入 8 张切片（已替换原附件），等待发布（已保留原有文案）/
-        );
-        const st25d = await page.evaluate(() => window.__mockX.getState());
-        assert.equal(st25d.submissions.length, 1);
-        assert.equal(st25d.submissions[0].count, 8);
-        reassembleAndVerifyPngSlices(
-          st25d.submissions[0].files.map((f) => Buffer.from(f.bytes)),
-          pat240.rgba,
-          pat240.width,
-          pat240.height
-        );
-
-        // 25e. Switching back to 等分 (keyboard) is remembered across reopen and reload
-        await page.evaluate(() => {
-          document.querySelector('#inline-composer [data-testid="attachments"]').innerHTML = '';
-          document.querySelector('#inline-composer [data-x-slicer-feedback="true"]')?.remove();
-          window.__mockX.clearSubmissions();
-        });
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'free');
-        await modal.splitModeBtn('equal').focus();
-        await page.keyboard.press('Enter');
-        await expectMode(modal, 'equal');
-        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
-        assert.equal(
-          await page.evaluate(() => window.__mockX.getState().pageEscapeEvents),
-          0,
-          'Toggle keyboard use must not leak to the page'
-        );
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'equal');
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-
-        await page.reload({ waitUntil: 'domcontentloaded' });
-        await page.waitForSelector('#inline-composer button[data-x-slicer-entry="true"]');
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'equal');
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-
-        // 25f. A malformed stored mode falls back to 左右等分
-        await evaluateInExtensionWorld(page, `chrome.storage.local.set({ splitMode: { mode: 'free' } })`);
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await expectMode(modal, 'equal');
-        await modal.closeBtn.click();
-        await modal.host.waitFor({ state: 'detached' });
-        await expectNoPageStorage();
-      } finally {
-        // The profile is shared by all cases: never leak a remembered mode into later ones
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
-      }
+      await modal.closeBtn.click();
+      await modal.host.waitFor({ state: 'detached' });
+      await expectNoPageStorage();
     });
 
-    // 26. 自由切分: merge dividers, re-slice from the original and fill M slices (ticket #3)
+    // 26. Unified merge dividers, re-slice from the original and fill M slices (ticket #3)
     await runCase('26_free_split_merge_dividers_reslice_from_original_and_fill', async (page) => {
-      try {
-        const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
-        const mergeBtn = (modal, left) => modal.host.getByRole('button', { name: `合并第 ${left} 张与第 ${left + 1} 张切片` });
-        const allMergeBtns = (modal) => modal.host.getByRole('button', { name: /^合并第 \d+ 张与第 \d+ 张切片$/ });
+      const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
+      const mergeBtn = (modal, left) => modal.host.getByRole('button', { name: `合并第 ${left} 张与第 ${left + 1} 张切片` });
+      const allMergeBtns = (modal) => modal.host.getByRole('button', { name: /^合并第 \d+ 张与第 \d+ 张切片$/ });
 
-        // 26a. One merge on 8 等分 of 197 px: 等分 regions 3+4 (x 49..98) become one slice cut fresh from the original
-        const pat = createPatternPng(197, 80);
-        const patPath = writeTempFile(tmpDir, 'free-merge-197x80.png', pat.buffer);
-        await page.evaluate(() => window.__mockX.setComposerText('inline', '自由切分本地选图保留文案'));
-        await entryBtn.click();
-        let modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
-        await modal.fileInput.setInputFiles(patPath);
+      // 26a. One merge on 8 等分 of 197 px: 等分 regions 3+4 (x 49..98) become one slice cut fresh from the original
+      const pat = createPatternPng(197, 80);
+      const patPath = writeTempFile(tmpDir, 'free-merge-197x80.png', pat.buffer);
+      await page.evaluate(() => window.__mockX.setComposerText('inline', '自由切分本地选图保留文案'));
+      await entryBtn.click();
+      let modal = await getModalLocators(page);
+      await modal.fileInput.setInputFiles(patPath);
         await waitForSlicePreview(page, 8);
         assert.equal(await allMergeBtns(modal).count(), 7, '8 slices have 7 dividers');
 
@@ -5765,46 +5626,17 @@ async function runTests() {
 
         // 26f. 左右等分 has no 分割线 controls; switching modes after picking the image shows/hides them,
         // and merges never apply in 左右等分
+        // 26g. A merge that makes the group unscalable (32000×3 shrinks to 0 px high) shows the error;
+        // clicking 清除合并 recovers with a valid badge and count, not a stuck error state
         await page.evaluate(() => {
           document.querySelector('#inline-composer [data-testid="attachments"]').innerHTML = '';
           document.querySelector('#inline-composer [data-x-slicer-feedback="true"]')?.remove();
           window.__mockX.clearSubmissions();
           window.__mockX.setComposerText('inline', '');
         });
-        await entryBtn.click();
-        modal = await getModalLocators(page);
-        await modal.splitModeBtn('equal').click();
-        await modal.fileInput.setInputFiles(patPath);
-        await waitForSlicePreview(page, 8);
-        assert.equal(await allMergeBtns(modal).count(), 0, '左右等分 must not offer merging');
-        await modal.splitModeBtn('free').click();
-        assert.equal(await allMergeBtns(modal).count(), 7);
-        await mergeBtn(modal, 4).click();
-        await waitForSlicePreview(page, 7);
-        const staleDividersEnabled = await page.evaluate(() => {
-          const sr = document.querySelector('#x-slicer-modal-host').shadowRoot;
-          sr.querySelector('[data-action="split-mode"][data-split-mode="equal"]').click();
-          return Array.from(sr.querySelectorAll('.slice-divider')).filter((d) => !d.disabled).length;
-        });
-        assert.equal(staleDividersEnabled, 0, 'Greyed 自由 preview must not offer merging after switching to 左右等分');
-        await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
-        assert.equal(await allMergeBtns(modal).count(), 0);
-        reassembleAndVerifyPngSlices(await readPreviewPngs(modal), pat.rgba, pat.width, pat.height);
-        await modal.submitBtn.click();
-        await waitForComposerFeedback(page, '#inline-composer', 'success', /已填入 8 张切片，等待发布/);
-
-        // 26g. A merge that makes the group unscalable (28000×3 shrinks to 0 px high) shows the error;
-        // switching to 左右等分 recovers with a valid badge and count, not a stuck error state
-        await page.evaluate(() => {
-          document.querySelector('#inline-composer [data-testid="attachments"]').innerHTML = '';
-          document.querySelector('#inline-composer [data-x-slicer-feedback="true"]')?.remove();
-          window.__mockX.clearSubmissions();
-        });
         const stripPath = writeTempFile(tmpDir, 'free-strip-32000x3.png', createSolidPng(32000, 3, [30, 140, 200, 255]));
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.fileInput.setInputFiles(stripPath);
         await waitForSlicePreview(page, 8);
         await page.evaluate(() => {
@@ -5818,7 +5650,7 @@ async function runTests() {
         );
         assert.equal(await modal.cards.count(), 0);
         assert.equal(await modal.sliceBadge.textContent(), '缩放后零尺寸');
-        await modal.splitModeBtn('equal').click();
+        await modal.clearMergesBtn.click();
         await waitForSlicePreview(page, 8);
         assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         assert.equal(await modal.sliceCountInput.getAttribute('aria-invalid'), 'false');
@@ -5829,7 +5661,6 @@ async function runTests() {
         const gonePath = writeTempFile(tmpDir, 'free-gone-197x80.png', pat.buffer);
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.fileInput.setInputFiles(gonePath);
         await waitForSlicePreview(page, 8);
         fs.unlinkSync(gonePath);
@@ -5839,18 +5670,13 @@ async function runTests() {
         );
         assert.equal(await modal.cards.count(), 0);
         assert.equal(await modal.fileInput.inputValue(), '');
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
-      } finally {
-        // 自由 is remembered in the shared profile: never leak it into later cases
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
-      }
     });
 
-    // 27. Ticket #4: 拆回 along an original 分割线, 清除合并, and the merge lifecycle across N / mode / 原图 / reopen
+    // 27. Ticket #4: 拆回 along an original 分割线, 清除合并, and the merge lifecycle across N / 原图 / reopen
     await runCase('27_free_split_unmerge_clear_merges_and_merge_lifecycle', async (page) => {
-      try {
         const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
         const mergeBtn = (modal, left) => modal.host.getByRole('button', { name: `合并第 ${left} 张与第 ${left + 1} 张切片` });
         const unmergeBtns = (modal) => modal.host.getByRole('button', { name: /^沿第 \d+ 条原有分割线拆回第 \d+ 张切片$/ });
@@ -5866,7 +5692,6 @@ async function runTests() {
         // splits the card back along that line (M + 1), re-slicing the whole group from the original
         await entryBtn.click();
         let modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.fileInput.setInputFiles(patPath);
         await waitForSlicePreview(page, 8);
         assert.equal(await unmergeBtns(modal).count(), 0, 'Unmerged slices have no inner 分割线');
@@ -5878,6 +5703,8 @@ async function runTests() {
         await verifyPreview(modal, [24, 25, 74, 24, 25, 25]);
 
         // Slice 3 is 等分 regions 3..5 (x 49..123): inner lines at x 73 and 98, i.e. 24/74 and 49/74 of its width
+        // Move pointer off the strip since the compact layout places the newly merged seam right under the click point
+        await page.mouse.move(0, 0);
         assert.equal(await unmergeBtns(modal).count(), 2);
         const geometry = await modal.cards.nth(2).evaluate((card) => {
           const frame = card.querySelector('.slice-frame').getBoundingClientRect();
@@ -5915,7 +5742,7 @@ async function runTests() {
         assert.equal(await unmergeBtns(modal).count(), 1);
         await unmergeBtn(modal, 3, 1).click();
         await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         assert.equal(await unmergeBtns(modal).count(), 0);
         await verifyPreview(modal);
 
@@ -5944,31 +5771,28 @@ async function runTests() {
           submitDisabled: true,
           badge: '8 等分 · 合并后 7 张',
           firstDisabled: true,
-          badgeAfter: '8 等分 · 合并后 8 张'
+          badgeAfter: '左右等分 1×8'
         });
         await waitForSlicePreview(page, 8);
         assert.equal((await page.evaluate(() => window.__mockX.getState())).submissions.length, 0);
         await verifyPreview(modal);
 
-        // 27b. 清除合并 is disabled without merges, restores pure 8 等分 in one click, and is a 自由切分-only control
-        assert.equal(await modal.clearMergesBtn.isVisible(), true);
+        // 27b. 清除合并 is hidden without merges, appears in footer right beside 取消 once merged, and restores pure 8 等分 in one click
+        assert.equal(await modal.clearMergesBtn.isVisible(), false, 'No merges: 清除合并 hidden');
         assert.equal(await modal.clearMergesBtn.isDisabled(), true, 'No merges: 清除合并 must be disabled');
         await mergeBtn(modal, 2).click();
         await waitForSlicePreview(page, 7);
         await mergeBtn(modal, 5).click();
         await waitForSlicePreview(page, 6);
+        assert.equal(await modal.clearMergesBtn.isVisible(), true);
         assert.equal(await modal.clearMergesBtn.isEnabled(), true);
         await modal.clearMergesBtn.click();
         await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         assert.equal(await unmergeBtns(modal).count(), 0);
         await verifyPreview(modal);
+        assert.equal(await modal.clearMergesBtn.isVisible(), false);
         assert.equal(await modal.clearMergesBtn.isDisabled(), true);
-        await modal.clearMergesBtn.dispatchEvent('click');
-        assert.equal(await modal.status.getAttribute('data-tone'), 'success', 'Disabled 清除合并 must not regenerate');
-        await modal.splitModeBtn('equal').click();
-        assert.equal(await modal.clearMergesBtn.isVisible(), false, '左右等分 has no merges to clear');
-        await modal.splitModeBtn('free').click();
 
         // 清除合并 also recovers from a merge that failed: 32000×3 merged down to 2 slices cannot scale (0 px high)
         const stripPath = writeTempFile(tmpDir, 'clear-strip-32000x3.png', createSolidPng(32000, 3, [30, 140, 200, 255]));
@@ -5987,7 +5811,7 @@ async function runTests() {
         assert.equal(await modal.clearMergesBtn.isEnabled(), true);
         await modal.clearMergesBtn.click();
         await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         assert.equal(await modal.sliceCountInput.getAttribute('aria-invalid'), 'false');
 
         // 27c. Changing 等分张数 N by preset, stepper or typing drops every merge and re-slices pure N, with no confirm
@@ -6007,7 +5831,7 @@ async function runTests() {
         };
         const expectPureN = async (n) => {
           await waitForSlicePreview(page, n);
-          assert.equal(await modal.sliceBadge.textContent(), `${n} 等分 · 合并后 ${n} 张`);
+          assert.equal(await modal.sliceBadge.textContent(), `左右等分 1×${n}`);
           assert.equal(await unmergeBtns(modal).count(), 0);
           assert.equal(await modal.clearMergesBtn.isDisabled(), true);
           await verifyPreview(modal);
@@ -6036,63 +5860,17 @@ async function runTests() {
         await expectPureN(8);
         assert.deepEqual(dialogs, [], 'Changing N must not ask for confirmation');
 
-        // 27d. 自由 → 等分 → 自由 with the same window, 原图 and N: 等分 outputs pure N, 自由 restores the merges
-        await mergeBtn(modal, 3).click();
-        await waitForSlicePreview(page, 7);
-        await mergeBtn(modal, 3).click();
-        await waitForSlicePreview(page, 6);
-        await mergeBtn(modal, 5).click();
-        await waitForSlicePreview(page, 5);
-        await verifyPreview(modal, [24, 25, 74, 24, 50]);
-        await modal.splitModeBtn('equal').click();
-        await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
-        assert.equal(await unmergeBtns(modal).count(), 0);
-        await verifyPreview(modal);
-        await modal.splitModeBtn('free').click();
-        await waitForSlicePreview(page, 5);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 5 张');
-        await verifyPreview(modal, [24, 25, 74, 24, 50]);
-        assert.equal(await unmergeBtns(modal).count(), 3);
-        assert.equal(await modal.clearMergesBtn.isEnabled(), true);
-        // A restored merge still splits back
-        await unmergeBtn(modal, 5, 1).click();
-        await waitForSlicePreview(page, 6);
-        await verifyPreview(modal, [24, 25, 74, 24, 25, 25]);
-
-        // Changing N while in 等分 still drops the kept merges
-        await modal.splitModeBtn('equal').click();
-        await waitForSlicePreview(page, 8);
-        await modal.presetBtn(5).click();
-        await waitForSlicePreview(page, 5);
-        await modal.presetBtn(8).click();
-        await waitForSlicePreview(page, 8);
-        await modal.splitModeBtn('free').click();
-        await expectPureN(8);
-
-        // 27e. A new 原图 drops the merges, in 自由 and while they are parked in 等分
+        // 27e. A new 原图 drops the merges, and closing the window drops them too
         const pat2 = createPatternPng(161, 40);
         const pat2Path = writeTempFile(tmpDir, 'unmerge-other-161x40.png', pat2.buffer);
         await mergeTwice(8);
         await modal.fileInput.setInputFiles(pat2Path);
         await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
         assert.equal(await unmergeBtns(modal).count(), 0);
         assert.equal(await modal.clearMergesBtn.isDisabled(), true);
         reassembleAndVerifyPngSlices(await readPreviewPngs(modal), pat2.rgba, pat2.width, pat2.height);
-        await modal.fileInput.setInputFiles(patPath);
-        await waitForSlicePreview(page, 8);
-        await mergeTwice(8);
-        await modal.splitModeBtn('equal').click();
-        await waitForSlicePreview(page, 8);
-        await modal.fileInput.setInputFiles(pat2Path);
-        await waitForSlicePreview(page, 8);
-        await modal.splitModeBtn('free').click();
-        await waitForSlicePreview(page, 8);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
-        assert.equal(await modal.clearMergesBtn.isDisabled(), true);
 
-        // Closing the window drops them too: reopen (自由 is remembered) and pick the same 原图 again
         await modal.fileInput.setInputFiles(patPath);
         await waitForSlicePreview(page, 8);
         await mergeTwice(8);
@@ -6100,13 +5878,10 @@ async function runTests() {
         await modal.host.waitFor({ state: 'detached' });
         await entryBtn.click();
         modal = await getModalLocators(page);
-        assert.equal(await modal.splitModeBtn('free').getAttribute('aria-pressed'), 'true');
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
-        assert.equal(await modal.clearMergesBtn.isDisabled(), true);
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
+        assert.equal(await modal.clearMergesBtn.isVisible(), false);
         await modal.fileInput.setInputFiles(patPath);
         await expectPureN(8);
-        // Nothing about merges is persisted: the extension keeps only the split mode, the X page nothing
-        assert.deepEqual(await evaluateInExtensionWorld(page, `chrome.storage.local.get(null)`), { splitMode: 'free' });
         assert.deepEqual(await auditPageStorage(page), { localLen: 0, sessionLen: 0, dbCount: 0 });
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
@@ -6239,15 +6014,6 @@ async function runTests() {
         await waitForSlicePreview(page, 6);
         assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 6 张');
         await verifyPreview(modal, [73, 25, 25, 24, 25, 25]);
-        await page.evaluate(() => {
-          const sr = document.querySelector('#x-slicer-modal-host').shadowRoot;
-          sr.querySelector('[data-action="split-mode"][data-split-mode="equal"]').click();
-          sr.querySelector('[data-action="preset-count"][data-count="8"]').click();
-        });
-        await waitForSlicePreview(page, 8);
-        await modal.splitModeBtn('free').click();
-        await waitForSlicePreview(page, 6);
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 6 张');
         await modal.presetBtn(20).click();
         await waitForSlicePreview(page, 20);
         await mergeBtn(modal, 1).click();
@@ -6260,7 +6026,7 @@ async function runTests() {
         await waitForSlicePreview(page, 18);
         assert.equal(await modal.sliceBadge.textContent(), '20 等分 · 合并后 18 张');
 
-        // 清除合并 after a failed merge drops the error marking at once, so 等分 shows its own badge while regenerating
+        // 清除合并 after a failed merge drops the error marking at once
         await modal.presetBtn(8).click();
         await modal.fileInput.setInputFiles(stripPath);
         await waitForSlicePreview(page, 8);
@@ -6276,7 +6042,6 @@ async function runTests() {
         const afterClear = await page.evaluate(() => {
           const sr = document.querySelector('#x-slicer-modal-host').shadowRoot;
           sr.querySelector('[data-action="clear-merges"]').click();
-          sr.querySelector('[data-action="split-mode"][data-split-mode="equal"]').click();
           return {
             badge: sr.querySelector('.slice-badge').textContent,
             invalid: sr.querySelector('#xslicer-slice-count').getAttribute('aria-invalid')
@@ -6284,25 +6049,20 @@ async function runTests() {
         });
         assert.deepEqual(afterClear, { badge: '左右等分 1×8', invalid: 'false' });
         await waitForSlicePreview(page, 8);
-        await modal.splitModeBtn('free').click();
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
 
-        // A window that opens blocked (existing poll) still shows the remembered 自由 badge and its 清除合并
+        // A window that opens blocked (existing poll) shows the error and hides 清除合并
         await page.evaluate(() => window.__mockX.addPoll('inline'));
         await entryBtn.click();
         modal = await getModalLocators(page);
         assert.equal(await modal.status.getAttribute('data-tone'), 'error');
-        assert.equal(await modal.splitModeBtn('free').getAttribute('aria-pressed'), 'true');
-        assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 8 张');
-        assert.equal(await modal.clearMergesBtn.isVisible(), true);
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×8');
+        assert.equal(await modal.clearMergesBtn.isVisible(), false);
         assert.equal(await modal.clearMergesBtn.isDisabled(), true);
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
         await page.evaluate(() => document.querySelector('#inline-composer [data-testid="pollOptions"]')?.remove());
-      } finally {
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
-      }
     });
 
     // 28. Ticket #5: keyboard-only 自由切分: Tab reaches each 分割线, Delete / Backspace 合并, Enter 拆回, focus follows
@@ -6366,21 +6126,12 @@ async function runTests() {
           }).observe(host.shadowRoot, { subtree: true, childList: true, attributes: true });
         });
 
-        // 28a. 自由 by keyboard; Tab then visits every 分割线 left to right (× shown on focus) between the controls and footer
-        await tabTo('自由切分');
-        await page.keyboard.press('Space');
-        assert.equal(await modal.splitModeBtn('free').getAttribute('aria-pressed'), 'true');
+        // 28a. Tab visits every 分割线 left to right (× shown on focus), then footer 更换图片, count controls, and actions
         await modal.fileInput.setInputFiles(patPath);
         await waitForSlicePreview(page, 8);
-        assert.equal((await focused()).label, '自由切分');
+        await tabTo('关闭切图窗口');
         const forward = await tabTo('填入发帖框');
         assert.deepEqual(forward, [
-          '减少切片数量',
-          '切片数量',
-          '增加切片数量',
-          '推荐切片数量 5 张',
-          '推荐切片数量 8 张',
-          '推荐切片数量 20 张',
           '合并第 1 张与第 2 张切片',
           '合并第 2 张与第 3 张切片',
           '合并第 3 张与第 4 张切片',
@@ -6388,6 +6139,13 @@ async function runTests() {
           '合并第 5 张与第 6 张切片',
           '合并第 6 张与第 7 张切片',
           '合并第 7 张与第 8 张切片',
+          '选择单张静态原图',
+          '减少切片数量',
+          '切片数量',
+          '增加切片数量',
+          '推荐切片数量 5 张',
+          '推荐切片数量 8 张',
+          '推荐切片数量 20 张',
           '取消',
           '填入发帖框'
         ]);
@@ -6485,14 +6243,14 @@ async function runTests() {
         await page.evaluate(() => (window.__keyLeaks.length = 0));
         await modal.fileInput.setInputFiles(patPath);
         await waitForSlicePreview(page, 8);
-        // 清除合并 by keyboard disables itself; focus moves to the 自由 button beside it, not the dialog
+        // 清除合并 by keyboard hides/disables itself; focus moves to 切片数量, not the dialog
         await tabTo('合并第 1 张与第 2 张切片');
         await page.keyboard.press('Delete');
         await waitForSlicePreview(page, 7);
         await tabTo('清除合并', { shift: true });
         await page.keyboard.press('Enter');
         await waitForSlicePreview(page, 8);
-        assert.equal((await focused()).label, '自由切分');
+        assert.equal((await focused()).label, '切片数量');
         await tabTo('合并第 1 张与第 2 张切片');
         await page.keyboard.press('Delete');
         await page.keyboard.press('Escape');
@@ -6533,15 +6291,15 @@ async function runTests() {
         await waitForSlicePreview(page, 4, 60000);
         assert.equal(await modal.sliceBadge.textContent(), '8 等分 · 合并后 4 张');
         assert.equal((await focused()).label, '沿第 1 条原有分割线拆回第 2 张切片');
-        // The last 分割线: Tab moves on to 取消 rather than back to the first ×
+        // The last 分割线: Tab moves on past the preview strip rather than back to the first ×
         await tabTo('合并第 3 张与第 4 张切片');
         await page.keyboard.press('Delete');
         await page.keyboard.press('Tab');
         await waitForSlicePreview(page, 3, 60000);
-        assert.equal((await focused()).label, '取消');
+        assert.equal((await focused()).label, '选择单张静态原图');
 
         // 28i. At 20 slices every × reached by Tab / Shift+Tab is fully inside the preview, never cut by its edge
-        await tabTo('推荐切片数量 20 张', { shift: true });
+        await tabTo('推荐切片数量 20 张');
         await page.keyboard.press('Enter');
         await waitForSlicePreview(page, 20, 60000);
         const outsideStrip = () =>
@@ -6589,7 +6347,6 @@ async function runTests() {
         await page.evaluate(() => {
           document.body.style.minHeight = '';
         });
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
       }
     });
 
@@ -6644,12 +6401,12 @@ async function runTests() {
         assertCropped(hints[1], 22, '29a slice 2');
         assert.equal(
           await modal.host.locator('.carousel-crop-summary').textContent(),
-          '按 X 网页端多图轮播，第 1、2 张切片会被居中裁掉左右边缘（预览中已标出被裁区域）。仅作提示，不影响合并或填入。'
+          '按 X 网页端多图轮播，第 1、2 张切片会被居中裁掉左右边缘。'
         );
         // Screen readers hear it on 填入发帖框, where the user decides
         assert.equal(
           await modal.submitBtn.evaluate((b) => b.getRootNode().getElementById(b.getAttribute('aria-describedby'))?.textContent),
-          '按 X 网页端多图轮播，第 1、2 张切片会被居中裁掉左右边缘（预览中已标出被裁区域）。仅作提示，不影响合并或填入。'
+          '按 X 网页端多图轮播，第 1、2 张切片会被居中裁掉左右边缘。'
         );
 
         // An invalid count clears the preview, and the hints go with it
@@ -6709,7 +6466,6 @@ async function runTests() {
         assert.equal(await modal.host.locator('.carousel-crop-summary').isVisible(), false);
         // Merging 等分 regions 3..6 (98 px, 1.225:1) at that capped 1.24446W loses 1 − 0.8 / 1.5245 ≈ 48%
         // (it would be 67% if the box grew on to 1.96W)
-        await modal.splitModeBtn('free').click();
         for (let merges = 1; merges <= 3; merges++) {
           await mergeBtn(modal, 3).click();
           await waitForSlicePreview(page, 8 - merges);
@@ -6725,7 +6481,6 @@ async function runTests() {
         const strip = createPatternPng(800, 100);
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'carousel-800x100.png', strip.buffer));
         await waitForSlicePreview(page, 8);
         assert.deepEqual(await cropHints(modal), Array(8).fill(none));
@@ -6891,7 +6646,7 @@ async function runTests() {
           [150, 150]
         );
       } finally {
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
+        // nothing persisted
       }
     });
 
@@ -6948,7 +6703,6 @@ async function runTests() {
         await resetComposer();
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'fix-965x356.png', cloud.buffer));
         await waitForSlicePreview(page, 8);
         assert.equal(await fixBtn(modal).isVisible(), false, 'No crop, no fix');
@@ -7009,10 +6763,9 @@ async function runTests() {
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
 
-        // 30d. 左右等分 20 张 of 2400×100 are 1.2:1, still 2% wider than X shows at 0.68W, and 20 is the most there is
+        // 30d. 20 张 of 2400×100 are 1.2:1, still 2% wider than X shows at 0.68W, and 20 is the most there is
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('equal').click();
         await modal.presetBtn(20).click();
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'fix-2400x100.png', createPatternPng(2400, 100).buffer));
         await waitForSlicePreview(page, 20);
@@ -7035,17 +6788,16 @@ async function runTests() {
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
 
-        // 30e. 自由切分 without merges changes 等分张数 like 左右等分. 2 张 of 472×100 lose 50%; 4 张 (118×100) would
+        // 30e. Without merges, fix changes 等分张数. 2 张 of 472×100 lose 50%; 4 张 (118×100) would
         // still lose 0.3% (「不足 1%」), so the fix goes to 5 张 and no hint at all is left
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
         await modal.sliceCountInput.fill('2');
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'fix-472x100.png', createPatternPng(472, 100).buffer));
         await waitForSlicePreview(page, 2);
         await fixBtn(modal).click();
         await waitForSlicePreview(page, 5);
-        assert.equal(await modal.sliceBadge.textContent(), '5 等分 · 合并后 5 张');
+        assert.equal(await modal.sliceBadge.textContent(), '左右等分 1×5');
         assert.deepEqual(await notes(modal), Array(5).fill(null));
         assert.equal(await modal.host.locator('.carousel-crop-summary').isVisible(), false);
 
@@ -7085,7 +6837,6 @@ async function runTests() {
         // 「约 1%」. One click goes straight to 4 张, which show whole
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('equal').click();
         await modal.sliceCountInput.fill('2');
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'fix-14550x4102.png', createSolidPng(14550, 4102)));
         await waitForSlicePreview(page, 2, 90000);
@@ -7094,10 +6845,9 @@ async function runTests() {
         assert.deepEqual(await notes(modal), Array(4).fill(null));
         assert.equal(await fixBtn(modal).isVisible(), false);
 
-        // 自由切分 of 6600×2777 with regions 1–5 merged: 4096 + 819 × 3 output px, the wide slice cut 21%. By the original's
+        // 8 等分 of 6600×2777 with regions 1–5 merged: 4096 + 819 × 3 output px, the wide slice cut 21%. By the original's
         // proportions, merging regions 6–8 would leave a 2-image row X shows whole, but at the real output sizes the 2nd
         // slice shows just under 33% at 0.68W and the wide one keeps its 21% cut. So there is no fix, and nothing changes
-        await modal.splitModeBtn('free').click();
         await modal.sliceCountInput.fill('8');
         await modal.fileInput.setInputFiles(writeTempFile(tmpDir, 'fix-6600x2777.png', createSolidPng(6600, 2777)));
         await waitForSlicePreview(page, 8, 90000);
@@ -7125,7 +6875,6 @@ async function runTests() {
         };
         await entryBtn.click();
         modal = await getModalLocators(page);
-        await modal.splitModeBtn('free').click();
 
         // 30i. Shown whole first, else without visible crop. 10 等分 of 561×95 with regions 6–7 merged (112×95) loses
         // 33%. That slice is 1.179:1, a hair wider than X shows whole even at 0.68W, so no layout leaves no cut at all;
@@ -7153,7 +6902,7 @@ async function runTests() {
         await modal.closeBtn.click();
         await modal.host.waitFor({ state: 'detached' });
       } finally {
-        await evaluateInExtensionWorld(page, `chrome.storage.local.clear()`);
+        // nothing persisted
       }
     });
 
@@ -7203,6 +6952,137 @@ async function runTests() {
           window.__mockX.setUploadMode('immediate');
         });
       }
+    });
+
+    // 32. Scissors button beside Post button, X-styled modal without verbose hint, theme sync & plaintext-only textbox
+    await runCase('32_native_scissors_entry_button_and_x_styled_modal', async (page) => {
+      const entryBtn = page.locator('#inline-composer button[data-x-slicer-entry="true"]');
+      await entryBtn.waitFor({ state: 'visible' });
+
+      const initialState = await entryBtn.evaluate((btn) => {
+        const rect = btn.getBoundingClientRect();
+        const svg = btn.querySelector('svg');
+        const cs = getComputedStyle(btn);
+        const postBtn = btn.closest('[data-testid="toolBar"]')?.querySelector('[data-testid="tweetButtonInline"]');
+        const postRect = postBtn?.getBoundingClientRect();
+        return {
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          borderRadius: cs.borderRadius,
+          hasSvg: Boolean(svg),
+          circleCount: svg ? svg.querySelectorAll('circle').length : 0,
+          pathCount: svg ? svg.querySelectorAll('path').length : 0,
+          ariaLabel: btn.getAttribute('aria-label'),
+          title: btn.getAttribute('title'),
+          parentTestid: btn.parentElement?.getAttribute('data-testid'),
+          inScrollList: Boolean(btn.closest('[data-testid="ScrollSnap-List"]')),
+          beforePost: Boolean(postRect && rect.right <= postRect.left + 1)
+        };
+      });
+      assert.equal(initialState.width, 24);
+      assert.equal(initialState.height, 24);
+      assert.equal(initialState.borderRadius, '9999px');
+      assert.equal(initialState.hasSvg, true);
+      assert.equal(initialState.circleCount, 2);
+      assert.equal(initialState.pathCount, 2);
+      assert.match(initialState.ariaLabel || '', /切图/);
+      assert.match(initialState.title || '', /切图/);
+      assert.equal(initialState.parentTestid, 'toolBar');
+      assert.equal(initialState.inScrollList, false);
+      assert.equal(initialState.beforePost, true);
+
+      // Open modal and check X-styled 3-band layout (no split-mode toggle, no visible header badge, count in footer-left, clear-merges in footer-right)
+      await entryBtn.click();
+      const modal = await getModalLocators(page);
+      const modalUiState = await modal.host.evaluate((host) => {
+        const sr = host.shadowRoot;
+        return {
+          theme: sr.querySelector('.backdrop')?.getAttribute('data-theme'),
+          hasHint: Boolean(sr.querySelector('.hint')),
+          hasModeToggle: Boolean(sr.querySelector('[data-action="split-mode"]')),
+          badgeHidden: Boolean(sr.querySelector('.slice-badge')?.hidden),
+          countInFooterLeft: Boolean(sr.querySelector('.footer-left .count-row')),
+          clearMergesInFooterRight: Boolean(sr.querySelector('.footer-right [data-action="clear-merges"]')),
+          statusHidden: Boolean(sr.querySelector('.status')?.hidden),
+          dropzoneVisible: !sr.querySelector('.file-group')?.hidden,
+          hasFileClass: Boolean(sr.querySelector('.file-group')?.classList.contains('has-file'))
+        };
+      });
+      assert.deepEqual(modalUiState, {
+        theme: 'light',
+        hasHint: false,
+        hasModeToggle: false,
+        badgeHidden: true,
+        countInFooterLeft: true,
+        clearMergesInFooterRight: true,
+        statusHidden: true,
+        dropzoneVisible: true,
+        hasFileClass: false
+      });
+
+      // Verify dialog width & height stay unified between empty dropzone and loaded preview
+      const emptyDialogBox = await modal.dialog.boundingBox();
+      const sizeCheckImg = createPatternPng(1600, 300);
+      const sizeCheckPath = writeTempFile(tmpDir, 'size-check-1600x300.png', sizeCheckImg.buffer);
+      await modal.fileInput.setInputFiles(sizeCheckPath);
+      await waitForSlicePreview(page, 8);
+      const loadedDialogBox = await modal.dialog.boundingBox();
+      assert.ok(
+        Math.abs(loadedDialogBox.width - emptyDialogBox.width) <= 2,
+        `Dialog width changed on load: ${emptyDialogBox.width} -> ${loadedDialogBox.width}`
+      );
+      assert.ok(
+        Math.abs(loadedDialogBox.height - emptyDialogBox.height) <= 2,
+        `Dialog height changed on load: ${emptyDialogBox.height} -> ${loadedDialogBox.height}`
+      );
+      await page.keyboard.press('Escape');
+
+      // Modern X toolbar layout (narrow ScrollSnap-SwipeableList + nested Post wrapper + plaintext-only textbox)
+      const modernCheck = await page.evaluate(async () => {
+        const card = document.createElement('section');
+        card.id = 'x-modern-toolbar-composer';
+        card.className = 'composer-card';
+        card.innerHTML = `
+          <div role="textbox" contenteditable="plaintext-only" class="editor" aria-label="帖子文本"></div>
+          <div data-testid="toolBar" style="display:flex;align-items:center;justify-content:space-between;width:360px;">
+            <nav style="display:flex;flex:1 1 auto;min-width:0;margin-top:8px;">
+              <div data-testid="ScrollSnap-SwipeableList" style="overflow:hidden;width:100%;">
+                <div data-testid="ScrollSnap-List" style="display:flex;gap:4px;padding:2px;">
+                  <div role="presentation" style="flex:0 0 280px;width:280px;height:36px;"></div>
+                </div>
+              </div>
+            </nav>
+            <div data-testid="rightActionGroup" style="margin-top:8px;flex:0 0 auto;">
+              <input type="file" data-testid="fileInput" multiple hidden />
+              <button type="button" data-testid="tweetButtonInline" style="width:80px;height:36px;">发帖</button>
+            </div>
+          </div>
+        `;
+        document.querySelector('.layout').appendChild(card);
+        await new Promise((r) => setTimeout(r, 80));
+
+        const btn = card.querySelector('button[data-x-slicer-entry="true"]');
+        if (!btn) return { mounted: false };
+        const parentTestid = btn.parentElement?.getAttribute('data-testid');
+        const nextTestid = btn.nextElementSibling?.getAttribute('data-testid');
+        const marginTop = getComputedStyle(btn).marginTop;
+        const rect = btn.getBoundingClientRect();
+        const postRect = card.querySelector('[data-testid="tweetButtonInline"]').getBoundingClientRect();
+        card.remove();
+        return {
+          mounted: true,
+          parentTestid,
+          nextTestid,
+          marginTop,
+          beforePost: rect.right <= postRect.left + 1
+        };
+      });
+
+      assert.equal(modernCheck.mounted, true, 'plaintext-only composer should mount scissors entry button');
+      assert.equal(modernCheck.parentTestid, 'toolBar', 'Entry should sit directly in toolBar');
+      assert.equal(modernCheck.nextTestid, 'rightActionGroup', 'Entry should sit directly before right action group');
+      assert.equal(modernCheck.marginTop, '8px', 'Entry should align vertically with Post button group');
+      assert.equal(modernCheck.beforePost, true, 'Entry button should sit right beside Post button');
     });
 
     assert.equal(

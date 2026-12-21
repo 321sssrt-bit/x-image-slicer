@@ -11,27 +11,110 @@
       box-sizing: border-box;
     }
     .backdrop {
+      --xs-backdrop: rgba(0, 0, 0, 0.4);
+      --xs-bg: #ffffff;
+      --xs-surface: #f7f9f9;
+      --xs-card-bg: #ffffff;
+      --xs-hover: rgba(15, 20, 25, 0.08);
+      --xs-border: #eff3f4;
+      --xs-border-strong: #cfd9de;
+      --xs-text: #0f1419;
+      --xs-muted: #536471;
+      --xs-primary-bg: #0f1419;
+      --xs-primary-bg-hover: #272c30;
+      --xs-primary-text: #ffffff;
+      --xs-accent: #1d9bf0;
+      --xs-accent-soft: rgba(29, 155, 240, 0.1);
+      --xs-accent-border: rgba(29, 155, 240, 0.4);
+      --xs-checker-a: #eef1f4;
+      --xs-checker-b: #ffffff;
+      --xs-shadow: 0 8px 28px rgba(15, 20, 25, 0.18);
+      --xs-err-bg: #fef1f2;
+      --xs-err-border: #f9b4bc;
+      --xs-err-text: #b42318;
+      --xs-warn-bg: #fffaeb;
+      --xs-warn-border: #fedf89;
+      --xs-warn-text: #b54708;
+      --xs-busy-bg: rgba(29, 155, 240, 0.08);
+      --xs-busy-border: rgba(29, 155, 240, 0.28);
+      --xs-busy-text: #1d9bf0;
+      --xs-ok-bg: #ecfdf3;
+      --xs-ok-border: #abefc6;
+      --xs-ok-text: #067647;
+
       position: fixed;
       inset: 0;
       z-index: 2147483640;
-      background: rgba(15, 20, 25, 0.62);
+      background: var(--xs-backdrop);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      color: #0f1419;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--xs-text);
+    }
+    .backdrop[data-theme="dim"] {
+      --xs-backdrop: rgba(91, 112, 131, 0.4);
+      --xs-bg: #15202b;
+      --xs-surface: #1e2732;
+      --xs-card-bg: #15202b;
+      --xs-hover: rgba(247, 249, 249, 0.1);
+      --xs-border: #38444d;
+      --xs-border-strong: #536471;
+      --xs-text: #f7f9f9;
+      --xs-muted: #8b98a5;
+      --xs-primary-bg: #eff3f4;
+      --xs-primary-bg-hover: #d7dbdc;
+      --xs-primary-text: #0f1419;
+      --xs-checker-a: #22303c;
+      --xs-checker-b: #192734;
+      --xs-shadow: 0 0 15px rgba(136, 153, 166, 0.2), 0 0 3px 1px rgba(136, 153, 166, 0.15);
+      --xs-err-bg: rgba(244, 33, 46, 0.14);
+      --xs-err-border: rgba(244, 33, 46, 0.4);
+      --xs-err-text: #ff7a84;
+      --xs-warn-bg: rgba(255, 212, 0, 0.12);
+      --xs-warn-border: rgba(255, 212, 0, 0.36);
+      --xs-warn-text: #ffd400;
+      --xs-ok-bg: rgba(0, 186, 124, 0.14);
+      --xs-ok-border: rgba(0, 186, 124, 0.38);
+      --xs-ok-text: #00ba7c;
+    }
+    .backdrop[data-theme="lights-out"] {
+      --xs-backdrop: rgba(91, 112, 131, 0.4);
+      --xs-bg: #000000;
+      --xs-surface: #16181c;
+      --xs-card-bg: #000000;
+      --xs-hover: rgba(231, 233, 234, 0.1);
+      --xs-border: #2f3336;
+      --xs-border-strong: #536471;
+      --xs-text: #e7e9ea;
+      --xs-muted: #71767b;
+      --xs-primary-bg: #eff3f4;
+      --xs-primary-bg-hover: #d7dbdc;
+      --xs-primary-text: #0f1419;
+      --xs-checker-a: #202327;
+      --xs-checker-b: #16181c;
+      --xs-shadow: 0 0 15px rgba(255, 255, 255, 0.18), 0 0 3px 1px rgba(255, 255, 255, 0.12);
+      --xs-err-bg: rgba(244, 33, 46, 0.15);
+      --xs-err-border: rgba(244, 33, 46, 0.42);
+      --xs-err-text: #ff7a84;
+      --xs-warn-bg: rgba(255, 212, 0, 0.12);
+      --xs-warn-border: rgba(255, 212, 0, 0.36);
+      --xs-warn-text: #ffd400;
+      --xs-ok-bg: rgba(0, 186, 124, 0.14);
+      --xs-ok-border: rgba(0, 186, 124, 0.38);
+      --xs-ok-text: #00ba7c;
     }
     .dialog {
-      width: min(920px, 100%);
+      width: min(760px, 100%);
       max-height: 90vh;
-      background: #ffffff;
+      background: var(--xs-bg);
       border-radius: 16px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+      box-shadow: var(--xs-shadow);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid #cfd9de;
+      border: 1px solid var(--xs-border);
       outline: none;
       overscroll-behavior: contain;
     }
@@ -39,155 +122,63 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid #eff3f4;
+      gap: 12px;
+      min-height: 53px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--xs-border);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
     .title {
       margin: 0;
       font-size: 17px;
       font-weight: 700;
-      color: #0f1419;
+      line-height: 22px;
+      color: var(--xs-text);
+      white-space: nowrap;
     }
     .close-btn {
       appearance: none;
-      border: 1px solid #cfd9de;
-      background: #ffffff;
-      color: #0f1419;
-      width: 32px;
-      height: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--xs-text);
+      width: 34px;
+      height: 34px;
+      margin-left: -6px;
       border-radius: 9999px;
-      font-size: 18px;
-      line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex: 0 0 auto;
+      transition: background-color 0.2s;
     }
     .close-btn:hover:not(:disabled) {
-      background: #eff3f4;
+      background: var(--xs-hover);
+    }
+    .close-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     .close-btn:focus-visible,
     .btn:focus-visible,
-    .file-input:focus-visible,
     .count-input:focus-visible,
     .stepper-btn:focus-visible,
     .preset-btn:focus-visible,
-    .mode-btn:focus-visible,
-    .clear-merges-btn:focus-visible,
     .fix-crop-btn:focus-visible,
     .preview-strip:focus-visible {
-      outline: 2px solid #1d9bf0;
+      outline: 2px solid var(--xs-accent);
       outline-offset: 2px;
-    }
-    .body {
-      padding: 16px 20px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      background: #f7f9f9;
-      border: 1px solid #eff3f4;
-      border-radius: 12px;
-    }
-    .file-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .file-group[hidden] {
-      display: none;
-    }
-    .file-label,
-    .mode-label,
-    .count-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #0f1419;
-    }
-    .file-input {
-      font-size: 13px;
-      color: #0f1419;
-      max-width: 100%;
-    }
-    .mode-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .mode-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .clear-merges-btn {
-      appearance: none;
-      height: 26px;
-      padding: 0 12px;
-      border-radius: 9999px;
-      border: 1px solid #cfd9de;
-      background: #ffffff;
-      color: #0f1419;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .clear-merges-btn[hidden] {
-      display: none;
-    }
-    .clear-merges-btn:hover:not(:disabled) {
-      background: #eff3f4;
-    }
-    .clear-merges-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .mode-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      border: 1px solid #cfd9de;
-      border-radius: 9999px;
-      background: #ffffff;
-    }
-    .mode-btn {
-      appearance: none;
-      height: 26px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: 9999px;
-      background: transparent;
-      color: #536471;
-      font-size: 13px;
-      font-weight: 600;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .mode-btn:hover:not(:disabled) {
-      background: #eff3f4;
-    }
-    .mode-btn[aria-pressed="true"] {
-      background: #1d9bf0;
-      color: #ffffff;
-    }
-    .mode-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .count-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
     }
     .count-row {
       display: flex;
@@ -198,16 +189,19 @@
     .count-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      border: 1px solid var(--xs-border-strong);
+      border-radius: 9999px;
+      background: var(--xs-bg);
+      padding: 2px;
     }
     .stepper-btn {
       appearance: none;
       width: 30px;
       height: 30px;
       border-radius: 9999px;
-      border: 1px solid #cfd9de;
-      background: #ffffff;
-      color: #0f1419;
+      border: 0;
+      background: transparent;
+      color: var(--xs-text);
       font-size: 16px;
       font-weight: 700;
       line-height: 1;
@@ -215,147 +209,276 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background-color 0.15s;
     }
     .stepper-btn:hover:not(:disabled) {
-      background: #eff3f4;
+      background: var(--xs-hover);
     }
     .stepper-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.35;
       cursor: not-allowed;
     }
     .count-input {
-      width: 58px;
+      width: 44px;
       height: 30px;
-      border: 1px solid #cfd9de;
-      border-radius: 8px;
-      padding: 4px 8px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 4px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
-      color: #0f1419;
-      background: #ffffff;
+      color: var(--xs-text);
+      background: transparent;
     }
     .count-input[aria-invalid="true"] {
-      border-color: #d92d20;
-      background: #fef1f2;
-      color: #b42318;
+      background: var(--xs-err-bg);
+      color: var(--xs-err-text);
     }
     .count-input:disabled {
-      opacity: 0.6;
-      background: #eff3f4;
+      opacity: 0.55;
       cursor: not-allowed;
-    }
-    .slice-badge {
-      font-size: 12px;
-      font-weight: 600;
-      color: #0f1419;
-      background: #e8f5fd;
-      border: 1px solid #b6e0fb;
-      padding: 5px 10px;
-      border-radius: 9999px;
-      white-space: nowrap;
     }
     .preset-group {
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
-    .preset-label {
-      font-size: 12px;
-      color: #536471;
-      font-weight: 500;
-      white-space: nowrap;
-    }
     .preset-btn {
       appearance: none;
-      height: 26px;
-      min-width: 32px;
-      padding: 0 8px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
       border-radius: 9999px;
-      border: 1px solid #cfd9de;
-      background: #ffffff;
-      color: #0f1419;
-      font-size: 12px;
+      border: 1px solid var(--xs-border-strong);
+      background: transparent;
+      color: var(--xs-text);
+      font-size: 13px;
       font-weight: 600;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
     }
     .preset-btn:hover:not(:disabled) {
-      background: #eff3f4;
+      background: var(--xs-hover);
     }
     .preset-btn[aria-pressed="true"] {
-      background: #e8f5fd;
-      border-color: #1d9bf0;
-      color: #1d9bf0;
+      background: var(--xs-accent-soft);
+      border-color: var(--xs-accent);
+      color: var(--xs-accent);
     }
     .preset-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    .hint {
-      margin: 0;
+    .slice-badge {
       font-size: 12px;
-      color: #536471;
-      line-height: 1.45;
+      font-weight: 700;
+      color: var(--xs-muted);
+      background: var(--xs-surface);
+      border: 1px solid var(--xs-border);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+    .source-banner {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--xs-accent);
+      background: var(--xs-accent-soft);
+      border: 1px solid var(--xs-accent-border);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .source-banner[hidden] {
+      display: none;
+    }
+    .body {
+      padding: 16px;
+      min-height: min(288px, calc(90vh - 120px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
     .status {
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 13px;
-      line-height: 1.5;
-      border: 1px solid #cfd9de;
-      background: #f7f9f9;
-      color: #0f1419;
+      line-height: 1.45;
+      border: 1px solid var(--xs-border);
+      background: var(--xs-surface);
+      color: var(--xs-text);
+    }
+    .status[hidden] {
+      display: none;
     }
     .status[data-tone="error"] {
-      background: #fef1f2;
-      border-color: #f9b4bc;
-      color: #b42318;
+      background: var(--xs-err-bg);
+      border-color: var(--xs-err-border);
+      color: var(--xs-err-text);
     }
     .status[data-tone="warning"] {
-      background: #fffaeb;
-      border-color: #fedf89;
-      color: #b54708;
+      background: var(--xs-warn-bg);
+      border-color: var(--xs-warn-border);
+      color: var(--xs-warn-text);
     }
     .status[data-tone="success"] {
-      background: #ecfdf3;
-      border-color: #abefc6;
-      color: #067647;
+      background: var(--xs-ok-bg);
+      border-color: var(--xs-ok-border);
+      color: var(--xs-ok-text);
     }
     .status[data-tone="busy"] {
-      background: #eff8ff;
-      border-color: #b2ddff;
-      color: #175cd3;
+      background: var(--xs-busy-bg);
+      border-color: var(--xs-busy-border);
+      color: var(--xs-busy-text);
+    }
+    .file-group {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 256px;
+      flex: 1 1 auto;
+      padding: 28px 20px;
+      border: 1.5px dashed var(--xs-border-strong);
+      border-radius: 16px;
+      background: var(--xs-surface);
+      color: var(--xs-text);
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .file-group:hover,
+    .file-group.is-dragover {
+      border-color: var(--xs-accent);
+      background: var(--xs-accent-soft);
+    }
+    .file-group:has(.file-input:focus-visible) {
+      outline: 2px solid var(--xs-accent);
+      outline-offset: 2px;
+    }
+    .file-group[hidden] {
+      display: none;
+    }
+    .file-group.has-file {
+      min-height: 0;
+      padding: 0 12px;
+      height: 34px;
+      flex-direction: row;
+      gap: 6px;
+      border-style: solid;
+      border-width: 1px;
+      border-radius: 9999px;
+      background: transparent;
+      flex: 0 0 auto;
+    }
+    .file-group.has-file:hover {
+      border-color: var(--xs-border-strong);
+      background: var(--xs-hover);
+    }
+    .file-group.is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .file-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      margin: 0;
+    }
+    .file-input:disabled {
+      cursor: not-allowed;
+    }
+    .drop-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--xs-accent-soft);
+      color: var(--xs-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .drop-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--xs-text);
+      pointer-events: none;
+    }
+    .drop-sub {
+      font-size: 12px;
+      color: var(--xs-muted);
+      pointer-events: none;
+    }
+    .change-file-text {
+      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--xs-text);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .file-group.has-file .drop-icon,
+    .file-group.has-file .drop-title,
+    .file-group.has-file .drop-sub {
+      display: none;
+    }
+    .file-group.has-file .change-file-text {
+      display: inline;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+    .meta-row:has(.file-group:not(.has-file):not([hidden])) {
+      flex: 1 1 auto;
+      align-items: stretch;
+    }
+    .meta-row:empty {
+      display: none;
     }
     .summary {
-      font-size: 13px;
-      color: #536471;
+      font-size: 12px;
+      color: var(--xs-muted);
       font-weight: 500;
-      line-height: 1.5;
+      line-height: 1.45;
+    }
+    .summary[hidden] {
+      display: none;
     }
     .preview-strip {
       /* Never squeeze the cards: a shrunk strip clips their tops (and the 拆回 lines); let .body scroll instead */
       flex: 0 0 auto;
       display: flex;
-      /* Equal-height cards, frames on top: frames stay in one row and 分割线 span exactly the cards even when only
-         some cards carry a 轮播裁边 note */
       align-items: stretch;
-      gap: 10px;
+      justify-content: safe center;
+      gap: 0;
       overflow-x: auto;
-      padding: 12px;
-      background: #f7f9f9;
-      border: 1px solid #eff3f4;
-      border-radius: 12px;
+      padding: 16px;
+      background: var(--xs-surface);
+      border: 1px solid var(--xs-border);
+      border-radius: 16px;
       min-height: 120px;
     }
     .preview-strip[hidden] {
       display: none;
-    }
-    .preview-strip[data-split-mode="free"] {
-      gap: 0;
     }
     .preview-strip[aria-busy="true"] .slice-card,
     .carousel-crop-summary[aria-busy="true"] {
@@ -367,7 +490,7 @@
       position: relative;
       flex: 0 0 auto;
       align-self: stretch;
-      width: 22px;
+      width: 14px;
       margin: 0;
       padding: 0;
       border: 0;
@@ -377,13 +500,17 @@
       align-items: center;
       justify-content: center;
     }
+    .slice-divider:hover:not(:disabled),
+    .slice-divider:focus-visible {
+      z-index: 2;
+    }
     .slice-divider::before {
       content: "";
       position: absolute;
-      top: 6px;
-      bottom: 6px;
+      top: 2px;
+      bottom: 2px;
       left: 50%;
-      border-left: 1px dashed #8b98a5;
+      border-left: 1px dashed var(--xs-muted);
     }
     .slice-divider:hover:not(:disabled)::before,
     .slice-divider:focus-visible::before {
@@ -393,11 +520,11 @@
       cursor: not-allowed;
     }
     .slice-divider:disabled::before {
-      border-left-color: #cfd9de;
+      border-left-color: var(--xs-border-strong);
     }
     .slice-divider:focus-visible,
     .merged-divider:focus-visible {
-      outline: 2px solid #1d9bf0;
+      outline: 2px solid var(--xs-accent);
       outline-offset: -2px;
       border-radius: 6px;
     }
@@ -453,14 +580,14 @@
     }
     .merged-divider:hover:not(:disabled)::before,
     .merged-divider:focus-visible::before {
-      border-left: 2px solid #1d9bf0;
+      border-left: 2px solid var(--xs-accent);
       filter: none;
     }
     .merged-divider:disabled {
       cursor: not-allowed;
     }
     .unmerge-mark {
-      background: #1d9bf0;
+      background: var(--xs-accent);
     }
     .merged-divider:hover:not(:disabled) .unmerge-mark,
     .merged-divider:focus-visible .unmerge-mark {
@@ -472,27 +599,29 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: #ffffff;
-      border: 1px solid #cfd9de;
-      border-radius: 8px;
-      padding: 8px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
     }
     /* content-box: the inline width × height is exactly the image box, so 拆回 lines land on the real 分割线 */
     .slice-frame {
       position: relative;
       box-sizing: content-box;
-      height: 150px;
+      height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: repeating-conic-gradient(#eef1f4 0% 25%, #ffffff 0% 50%) 50% / 12px 12px;
-      border: 1px solid #e1e8ed;
+      background: repeating-conic-gradient(var(--xs-checker-a) 0% 25%, var(--xs-checker-b) 0% 50%) 50% / 12px 12px;
+      border: 1px solid var(--xs-border);
+      border-radius: 4px;
     }
     .slice-img {
       display: block;
       width: 100%;
       height: 100%;
       object-fit: contain;
+      border-radius: 3px;
     }
     /* 轮播裁边: the part of the slice X's carousel crops away, centred, half on each side */
     .carousel-crop-edge {
@@ -505,15 +634,17 @@
     .carousel-crop-left {
       left: 0;
       border-right: 1px solid #fdb022;
+      border-radius: 3px 0 0 3px;
     }
     .carousel-crop-right {
       right: 0;
       border-left: 1px solid #fdb022;
+      border-radius: 0 3px 3px 0;
     }
     .carousel-crop-note {
       font-size: 11px;
       font-weight: 600;
-      color: #b54708;
+      color: var(--xs-warn-text);
       text-align: center;
       line-height: 1.35;
       /* One text node broken over two lines, so screen readers read it as one phrase */
@@ -525,110 +656,126 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--xs-warn-bg);
+      border: 1px solid var(--xs-warn-border);
     }
     .carousel-crop-row[hidden] {
       display: none;
     }
     .carousel-crop-summary {
-      flex: 1 1 320px;
+      flex: 1 1 280px;
       font-size: 13px;
-      line-height: 1.5;
-      color: #b54708;
+      line-height: 1.45;
+      color: var(--xs-warn-text);
     }
     .fix-crop-btn {
       appearance: none;
-      height: 30px;
-      padding: 0 14px;
+      height: 28px;
+      padding: 0 12px;
       border-radius: 9999px;
-      border: 1px solid #fdb022;
-      background: #fffaeb;
-      color: #b54708;
-      font-size: 13px;
+      border: 1px solid var(--xs-warn-border);
+      background: var(--xs-bg);
+      color: var(--xs-warn-text);
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
     }
     .fix-crop-btn:hover:not(:disabled) {
-      background: #fef0c7;
+      opacity: 0.85;
     }
     .fix-crop-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    .slice-meta {
-      font-size: 11px;
-      color: #536471;
-      text-align: center;
-      line-height: 1.35;
-      white-space: nowrap;
-    }
-    .slice-name {
-      font-weight: 600;
-      color: #0f1419;
-    }
     .footer {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      padding: 14px 20px;
-      border-top: 1px solid #eff3f4;
-      background: #ffffff;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--xs-border);
+      background: var(--xs-bg);
+    }
+    .footer-left,
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-right {
+      margin-left: auto;
     }
     .btn {
       appearance: none;
       border-radius: 9999px;
-      padding: 8px 18px;
+      height: 36px;
+      padding: 0 18px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+    .btn[hidden] {
+      display: none;
     }
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
     .btn-secondary {
-      background: #ffffff;
-      color: #0f1419;
-      border-color: #cfd9de;
+      background: transparent;
+      color: var(--xs-text);
+      border-color: var(--xs-border-strong);
     }
     .btn-secondary:hover:not(:disabled) {
-      background: #eff3f4;
+      background: var(--xs-hover);
     }
     .btn-primary {
-      background: #1d9bf0;
-      color: #ffffff;
+      background: var(--xs-primary-bg);
+      color: var(--xs-primary-text);
     }
     .btn-primary:hover:not(:disabled) {
-      background: #1a8cd8;
-    }
-    .source-banner {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #e8f5fd;
-      border: 1px solid #b6e0fb;
-      color: #0f1419;
-      font-size: 13px;
-      line-height: 1.45;
-      font-weight: 500;
-    }
-    .source-banner[hidden] {
-      display: none;
+      background: var(--xs-primary-bg-hover);
     }
   `;
+
+  function detectXTheme() {
+    try {
+      const bg = getComputedStyle(document.body).backgroundColor || '';
+      const m = bg.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+      if (m) {
+        const r = Number(m[1]);
+        const g = Number(m[2]);
+        const b = Number(m[3]);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        if (lum < 0.06) return 'lights-out';
+        if (lum < 0.45) return 'dim';
+      }
+    } catch {
+      // ignore
+    }
+    return 'light';
+  }
 
   function createSlicerModal({
     binding,
     triggerButton,
     mode = 'local-file',
-    splitMode: initialSplitMode,
     inComposerSource = null,
     initialError,
     onClose
   }) {
-    const { imageProcessor, composerAdapter, preferences, carouselCrop } = XSlicer;
+    const { imageProcessor, composerAdapter, carouselCrop } = XSlicer;
     const {
       MIN_SLICE_COUNT,
       MAX_SLICE_COUNT,
@@ -650,18 +797,33 @@
 
     const backdrop = document.createElement('div');
     backdrop.className = 'backdrop';
+    backdrop.setAttribute('data-theme', detectXTheme());
 
     backdrop.innerHTML = `
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="xslicer-title" tabindex="-1">
         <div class="header">
-          <h2 class="title" id="xslicer-title">X 切图助手（默认 ${DEFAULT_SLICE_COUNT} 张，可调 ${MIN_SLICE_COUNT}～${MAX_SLICE_COUNT} 张）</h2>
-          <button type="button" class="close-btn" data-action="close" aria-label="关闭切图窗口">&times;</button>
+          <div class="header-left">
+            <button type="button" class="close-btn" data-action="close" aria-label="关闭切图窗口">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M6 6L18 18M18 6L6 18" />
+              </svg>
+            </button>
+            <h2 class="title" id="xslicer-title">切图</h2>
+          </div>
+          <div class="header-right">
+            <div class="source-banner" hidden></div>
+            <div class="slice-badge" hidden aria-live="off">左右等分 1×${DEFAULT_SLICE_COUNT}</div>
+          </div>
         </div>
         <div class="body">
-          <div class="source-banner" hidden></div>
-          <div class="controls">
-            <div class="file-group">
-              <label class="file-label" for="xslicer-file-input">选择单张静态原图（本地处理，选图不上传）</label>
+          <div class="status" role="status" aria-live="polite" data-tone="neutral" hidden></div>
+          <div class="carousel-crop-row" hidden>
+            <div class="carousel-crop-summary" id="xslicer-carousel-crop-summary"></div>
+            <button type="button" class="fix-crop-btn" data-action="fix-carousel-crop" hidden>调整为不裁边</button>
+          </div>
+          <div class="preview-strip" aria-label="切片预览列表" tabindex="-1" hidden></div>
+          <div class="meta-row">
+            <div class="file-group" style="flex: 1 1 100%;">
               <input
                 id="xslicer-file-input"
                 class="file-input"
@@ -669,107 +831,84 @@
                 accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,image/avif"
                 aria-label="选择单张静态原图"
               />
+              <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <circle cx="8.5" cy="9.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 20" />
+                </svg>
+              </span>
+              <span class="drop-title">选择或拖入图片</span>
+              <span class="drop-sub">PNG · JPG · WebP · GIF · AVIF</span>
+              <span class="change-file-text">更换图片</span>
             </div>
-            <div class="mode-group">
-              <span class="mode-label" id="xslicer-mode-label">切分模式</span>
-              <div class="mode-row">
-                <div class="mode-switch" role="group" aria-labelledby="xslicer-mode-label">
-                  <button
-                    type="button"
-                    class="mode-btn"
-                    data-action="split-mode"
-                    data-split-mode="equal"
-                    aria-pressed="true"
-                    aria-label="左右等分"
-                  >等分</button>
-                  <button
-                    type="button"
-                    class="mode-btn"
-                    data-action="split-mode"
-                    data-split-mode="free"
-                    aria-pressed="false"
-                    aria-label="自由切分"
-                  >自由</button>
-                </div>
-                <button type="button" class="clear-merges-btn" data-action="clear-merges" hidden disabled>清除合并</button>
-              </div>
-            </div>
-            <div class="count-group">
-              <label class="count-label" for="xslicer-slice-count">切片数量（${MIN_SLICE_COUNT}～${MAX_SLICE_COUNT} 张）</label>
-              <div class="count-row">
-                <div class="count-stepper">
-                  <button
-                    type="button"
-                    class="stepper-btn"
-                    data-action="decrease-count"
-                    aria-label="减少切片数量"
-                  >−</button>
-                  <input
-                    id="xslicer-slice-count"
-                    class="count-input"
-                    type="text"
-                    inputmode="numeric"
-                    role="spinbutton"
-                    aria-label="切片数量"
-                    aria-valuemin="${MIN_SLICE_COUNT}"
-                    aria-valuemax="${MAX_SLICE_COUNT}"
-                    aria-valuenow="${DEFAULT_SLICE_COUNT}"
-                    aria-invalid="false"
-                    value="${DEFAULT_SLICE_COUNT}"
-                  />
-                  <button
-                    type="button"
-                    class="stepper-btn"
-                    data-action="increase-count"
-                    aria-label="增加切片数量"
-                  >+</button>
-                </div>
-                <div class="preset-group" role="group" aria-label="推荐切片数量">
-                  <span class="preset-label">推荐：</span>
-                  <button
-                    type="button"
-                    class="preset-btn"
-                    data-action="preset-count"
-                    data-count="5"
-                    aria-pressed="false"
-                    aria-label="推荐切片数量 5 张"
-                  >5</button>
-                  <button
-                    type="button"
-                    class="preset-btn"
-                    data-action="preset-count"
-                    data-count="8"
-                    aria-pressed="true"
-                    aria-label="推荐切片数量 8 张"
-                  >8</button>
-                  <button
-                    type="button"
-                    class="preset-btn"
-                    data-action="preset-count"
-                    data-count="20"
-                    aria-pressed="false"
-                    aria-label="推荐切片数量 20 张"
-                  >20</button>
-                </div>
-                <div class="slice-badge" aria-live="off">左右等分 1×${DEFAULT_SLICE_COUNT}</div>
-              </div>
-            </div>
+            <div class="summary" hidden></div>
           </div>
-          <p class="hint">
-            支持单张静态位图（PNG / JPEG / WebP / BMP / 静态 GIF / 静态 AVIF，原图总像素 ≤ 500,000,000，支持 4 亿像素高解析大图）。每次打开默认 8 张（推荐 5 / 8 / 20 张，可调整为 2～20 的整数）；修改张数将清空合并并从原图重新切分；自由切分下点击相邻切片之间分割线上的 ×（或用 Tab 聚焦后按 Delete / Backspace）可合并两侧切片（至少保留 2 张），点击合并后切片内虚线上的 ＋（或聚焦后按 Enter）可沿原有分割线拆回，「清除合并」可一键恢复纯等分，每次合并或拆回都从原图重新生成整组切片。大图将自动按整组统一比例缩小并优化至每片长边 ≤ 4096 px、体积 ≤ 4.5 MB（透明图保留 PNG 透明背景），处理期间可随时取消或关闭。
-          </p>
-          <div class="status" role="status" aria-live="polite" data-tone="neutral"></div>
-          <div class="summary" hidden></div>
-          <div class="carousel-crop-row" hidden>
-            <div class="carousel-crop-summary" id="xslicer-carousel-crop-summary"></div>
-            <button type="button" class="fix-crop-btn" data-action="fix-carousel-crop" hidden>调整为不裁边</button>
-          </div>
-          <div class="preview-strip" aria-label="切片预览列表" tabindex="-1" hidden></div>
         </div>
         <div class="footer">
-          <button type="button" class="btn btn-secondary" data-action="download-retained-source" hidden>下载保留的来源原图</button>
-          <button type="button" class="btn btn-secondary" data-action="cancel">取消</button>
-          <button type="button" class="btn btn-primary" data-action="submit" aria-describedby="xslicer-carousel-crop-summary" disabled>${isReplaceMode ? '确认替换并填入发帖框' : '填入发帖框'}</button>
+          <div class="footer-left">
+            <div class="count-row">
+              <div class="count-stepper">
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  data-action="decrease-count"
+                  aria-label="减少切片数量"
+                >−</button>
+                <input
+                  id="xslicer-slice-count"
+                  class="count-input"
+                  type="text"
+                  inputmode="numeric"
+                  role="spinbutton"
+                  aria-label="切片数量"
+                  aria-valuemin="${MIN_SLICE_COUNT}"
+                  aria-valuemax="${MAX_SLICE_COUNT}"
+                  aria-valuenow="${DEFAULT_SLICE_COUNT}"
+                  aria-invalid="false"
+                  value="${DEFAULT_SLICE_COUNT}"
+                />
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  data-action="increase-count"
+                  aria-label="增加切片数量"
+                >+</button>
+              </div>
+              <div class="preset-group" role="group" aria-label="推荐切片数量">
+                <button
+                  type="button"
+                  class="preset-btn"
+                  data-action="preset-count"
+                  data-count="5"
+                  aria-pressed="false"
+                  aria-label="推荐切片数量 5 张"
+                >5</button>
+                <button
+                  type="button"
+                  class="preset-btn"
+                  data-action="preset-count"
+                  data-count="8"
+                  aria-pressed="true"
+                  aria-label="推荐切片数量 8 张"
+                >8</button>
+                <button
+                  type="button"
+                  class="preset-btn"
+                  data-action="preset-count"
+                  data-count="20"
+                  aria-pressed="false"
+                  aria-label="推荐切片数量 20 张"
+                >20</button>
+              </div>
+            </div>
+          </div>
+          <div class="footer-right">
+            <button type="button" class="btn btn-secondary clear-merges-btn" data-action="clear-merges" hidden disabled>清除合并</button>
+            <button type="button" class="btn btn-secondary" data-action="download-retained-source" hidden>下载保留的来源原图</button>
+            <button type="button" class="btn btn-secondary" data-action="cancel">取消</button>
+            <button type="button" class="btn btn-primary" data-action="submit" aria-describedby="xslicer-carousel-crop-summary" disabled>${isReplaceMode ? '确认替换并填入发帖框' : '填入发帖框'}</button>
+          </div>
         </div>
       </div>
     `;
@@ -779,6 +918,8 @@
 
     const dialogEl = shadow.querySelector('.dialog');
     const sourceBannerEl = shadow.querySelector('.source-banner');
+    const metaRowEl = shadow.querySelector('.meta-row');
+    const footerLeftEl = shadow.querySelector('.footer-left');
     const fileGroupEl = shadow.querySelector('.file-group');
     const closeBtn = shadow.querySelector('[data-action="close"]');
     const cancelBtn = shadow.querySelector('[data-action="cancel"]');
@@ -789,8 +930,6 @@
     const decreaseBtn = shadow.querySelector('[data-action="decrease-count"]');
     const increaseBtn = shadow.querySelector('[data-action="increase-count"]');
     const presetBtns = Array.from(shadow.querySelectorAll('[data-action="preset-count"]'));
-    const modeBtns = Array.from(shadow.querySelectorAll('[data-action="split-mode"]'));
-    const freeModeBtn = shadow.querySelector('[data-split-mode="free"]');
     const clearMergesBtn = shadow.querySelector('[data-action="clear-merges"]');
     const sliceBadge = shadow.querySelector('.slice-badge');
     const statusEl = shadow.querySelector('.status');
@@ -815,12 +954,11 @@
     let submissionFinished = false;
     let targetInvalidated = false;
     let lastProcessedCountRaw = String(DEFAULT_SLICE_COUNT);
-    // 自由切分 merges for the current 原图 and 等分张数 N: 分割线 k sits between 等分 regions k-1 and k
+    // Merged 分割线 for the current 原图 and 等分张数 N: 分割线 k sits between 等分 regions k-1 and k
     const mergedDividers = new Set();
     let currentResultPlanKey = null;
     // 分割线 k whose control had focus when it was disabled or rebuilt: focus follows k into the new preview
     let focusedDivider = null;
-    let splitMode = initialSplitMode;
     let targetWatchObserver = null;
     let targetWatchTimer = null;
 
@@ -872,10 +1010,15 @@
       previewStrip.focus();
     }
 
-    // focus() stops scrolling once a control is partly in view: bring a focused 分割线 control fully past the strip's
-    // padding so its ×/＋ and focus ring are never cut by the strip edge (only the strip scrolls, never the page)
+    // focus() stops scrolling once a control is partly in view: bring a keyboard-focused 分割线 control fully past the
+    // strip's padding so its ×/＋ and focus ring are never cut by the strip edge (never jump on mouse mousedown)
     function revealFocusedDivider(event) {
       if (event.target === previewStrip) return;
+      try {
+        if (!event.target.matches(':focus-visible')) return;
+      } catch {
+        // ignore
+      }
       const control = event.target.getBoundingClientRect();
       const strip = previewStrip.getBoundingClientRect();
       const inset = 12;
@@ -922,9 +1065,35 @@
       submitBtn.disabled = true;
     }
 
+    function syncFileGroupState() {
+      const hasFile = Boolean(currentFile);
+      fileGroupEl.classList.toggle('has-file', hasFile);
+      fileGroupEl.style.flex = hasFile ? '0 0 auto' : '1 1 100%';
+      fileGroupEl.classList.toggle('is-disabled', Boolean(fileInput.disabled));
+      const shouldHide = isReplaceMode || Boolean(initialError) || targetInvalidated;
+      const hadFocus = fileGroupEl.contains(shadow.activeElement);
+      if (shouldHide && hadFocus) {
+        (cancelBtn.disabled ? dialogEl : cancelBtn).focus();
+      }
+      fileGroupEl.hidden = shouldHide;
+      if (!shouldHide) {
+        const targetParent = hasFile ? footerLeftEl : metaRowEl;
+        if (fileGroupEl.parentElement !== targetParent) {
+          if (hadFocus) {
+            dialogEl.focus();
+          }
+          targetParent.insertBefore(fileGroupEl, targetParent.firstElementChild);
+          if (hadFocus && !fileInput.disabled) {
+            fileInput.focus();
+          }
+        }
+      }
+    }
+
     function setStatus(tone, text) {
       statusEl.setAttribute('data-tone', tone);
       statusEl.textContent = text;
+      statusEl.hidden = !text;
     }
 
     function stopTargetWatch() {
@@ -952,7 +1121,6 @@
         active === decreaseBtn ||
         active === increaseBtn ||
         presetBtns.includes(active) ||
-        modeBtns.includes(active) ||
         active === submitBtn
       ) {
         if (!cancelBtn.disabled) {
@@ -964,6 +1132,7 @@
       clearPreview();
       fileInput.disabled = true;
       sliceCountInput.disabled = true;
+      syncFileGroupState();
       updateSliceCountVisuals(parseSliceCountInput(sliceCountInput.value));
       submitBtn.disabled = true;
       submitBtn.textContent = '目标已失效';
@@ -1016,17 +1185,16 @@
     }
 
     function formatSliceBadge(count) {
-      return splitMode === 'free'
+      return mergedDividers.size > 0
         ? `${count} 等分 · 合并后 ${count - mergedDividers.size} 张`
         : `左右等分 1×${count}`;
     }
 
-    // What to generate: 等分张数 N plus the merged 分割线; 左右等分 outputs pure N regardless of kept merges.
-    // outputCount is 切片张数 M = N − merges.
+    // What to generate: 等分张数 N plus any merged 分割线. outputCount is 切片张数 M = N − merges.
     function currentPlan() {
       const countCheck = parseSliceCountInput(sliceCountInput.value);
       if (!countCheck.ok) return null;
-      const dividers = splitMode === 'free' ? [...mergedDividers].sort((a, b) => a - b) : [];
+      const dividers = [...mergedDividers].sort((a, b) => a - b);
       return {
         sliceCount: countCheck.value,
         mergedDividers: dividers,
@@ -1059,12 +1227,11 @@
       control.disabled = disabled;
     }
 
-    // Merge / 拆回 / 清除合并 controls follow the merges, the split mode and the slice-control lock
+    // Merge / 拆回 / 清除合并 controls follow the merges and the slice-control lock
     function renderMergeControls() {
       const plan = currentPlan();
       const atMinimum = !plan || plan.outputCount <= MIN_SLICE_COUNT;
-      // Controls left on a stale 自由 preview after switching to 左右等分 must not stay usable
-      const locked = areSliceControlsLocked() || splitMode !== 'free';
+      const locked = areSliceControlsLocked();
       for (const btn of previewStrip.querySelectorAll('.slice-divider')) {
         setDividerDisabled(btn, locked || atMinimum || mergedDividers.has(Number(btn.getAttribute('data-divider'))));
         btn.title = atMinimum ? `至少保留 ${MIN_SLICE_COUNT} 张切片，无法继续合并` : '合并相邻两张切片';
@@ -1073,10 +1240,10 @@
       for (const line of previewStrip.querySelectorAll('.merged-divider')) {
         setDividerDisabled(line, locked || !mergedDividers.has(Number(line.getAttribute('data-divider'))));
       }
-      clearMergesBtn.hidden = splitMode !== 'free';
-      // After 清除合并 focus moves to the 自由 button beside it
-      setDisabledKeepingFocus(clearMergesBtn, locked || mergedDividers.size === 0, freeModeBtn);
-      setDisabledKeepingFocus(fixCropBtn, areSliceControlsLocked() || !currentResult, previewStrip);
+      const noMerges = mergedDividers.size === 0;
+      setDisabledKeepingFocus(clearMergesBtn, locked || noMerges, sliceCountInput);
+      clearMergesBtn.hidden = noMerges;
+      setDisabledKeepingFocus(fixCropBtn, locked || !currentResult, previewStrip);
     }
 
     // Keep the old cards visible but greyed and unsubmittable until the latest generation lands
@@ -1111,7 +1278,7 @@
     }
 
     function mergeDivider(divider) {
-      if (areSliceControlsLocked() || splitMode !== 'free' || !currentFile) return;
+      if (areSliceControlsLocked() || !currentFile) return;
       const plan = currentPlan();
       if (!plan || !Number.isInteger(divider) || divider < 1 || divider >= plan.sliceCount) return;
       if (mergedDividers.has(divider) || plan.outputCount <= MIN_SLICE_COUNT) return;
@@ -1122,7 +1289,7 @@
 
     // 拆回: restore merged 分割线 k, so its merged slice splits back into two
     function unmergeDivider(divider) {
-      if (areSliceControlsLocked() || splitMode !== 'free' || !mergedDividers.has(divider)) return;
+      if (areSliceControlsLocked() || !mergedDividers.has(divider)) return;
       if (!checkPreviewTargetIntegrity()) return;
       mergedDividers.delete(divider);
       applyMergeChange(currentPlan().sliceCount);
@@ -1130,15 +1297,14 @@
 
     // 清除合并: back to the pure 等分 of the current N (also the way out of a merge that failed to generate)
     function clearMerges() {
-      if (areSliceControlsLocked() || splitMode !== 'free' || mergedDividers.size === 0) return;
+      if (areSliceControlsLocked() || mergedDividers.size === 0) return;
       if (!checkPreviewTargetIntegrity()) return;
       mergedDividers.clear();
       applyMergeChange(currentPlan().sliceCount);
     }
 
-    // 调整为不裁边, only on request: 自由切分 keeps every merged slice where it is and merges some single 等分 regions
-    // around them; otherwise (左右等分, or no merges) the nearest larger 等分张数 X shows whole. Candidates are judged
-    // on the output sizes the slices will really have (shared scale, rounded), not on the original's proportions
+    // 调整为不裁边, only on request: when merged slices exist, keeps every merged slice where it is and merges some
+    // single 等分 regions around them; otherwise picks the nearest larger 等分张数 X shows whole.
     function fixCarouselCrop() {
       if (areSliceControlsLocked() || !currentResult || !checkPreviewTargetIntegrity()) return;
       const { sourceWidth, sourceHeight, sliceCount } = currentResult;
@@ -1149,7 +1315,7 @@
           return null; // a zero-size slice cannot be generated
         }
       };
-      if (splitMode === 'free' && mergedDividers.size > 0) {
+      if (mergedDividers.size > 0) {
         const extra = carouselCrop.uncroppedExtraMerges(sliceCount, [...mergedDividers], (merges) =>
           outputAspects(sliceCount, merges)
         );
@@ -1186,12 +1352,6 @@
       setStatus('warning', `即使切成 ${MAX_SLICE_COUNT} 张，X 网页端仍会裁边（原图太宽）；仍可直接填入。`);
     }
 
-    function renderSplitMode() {
-      for (const btn of modeBtns) {
-        btn.setAttribute('aria-pressed', btn.getAttribute('data-split-mode') === splitMode ? 'true' : 'false');
-      }
-    }
-
     function areSliceControlsLocked() {
       return (
         isClosed ||
@@ -1201,28 +1361,6 @@
         submissionFinished ||
         (isReplaceMode && !currentFile)
       );
-    }
-
-    function setSplitMode(nextMode) {
-      if (areSliceControlsLocked()) return;
-      if (nextMode === splitMode || !preferences.isSplitMode(nextMode)) return;
-      if (!checkPreviewTargetIntegrity()) return;
-      splitMode = nextMode;
-      preferences.saveSplitMode(nextMode);
-      renderSplitMode();
-      renderMergeControls();
-      // Only relabel a valid count; keep error badges (e.g. 超出原图宽度) and aria-invalid untouched
-      const countCheck = parseSliceCountInput(sliceCountInput.value);
-      if (countCheck.ok && sliceCountInput.getAttribute('aria-invalid') !== 'true') {
-        sliceBadge.textContent = formatSliceBadge(countCheck.value);
-      }
-      if (mergedDividers.size > 0) {
-        // Merges apply only in 自由切分, so the regions changed: re-slice from the original
-        regenerateFromOriginal();
-      } else if (currentResult) {
-        // Same regions; only show or hide the 分割线 controls
-        renderPreview(currentResult);
-      }
     }
 
     function updateSliceCountVisuals(countCheck) {
@@ -1246,7 +1384,7 @@
       if (
         (active === decreaseBtn && nextDecreaseDisabled) ||
         (active === increaseBtn && nextIncreaseDisabled) ||
-        ((presetBtns.includes(active) || modeBtns.includes(active)) && locked)
+        (presetBtns.includes(active) && locked)
       ) {
         if (!locked && !sliceCountInput.disabled) {
           sliceCountInput.focus();
@@ -1264,9 +1402,6 @@
         const presetVal = Number(btn.getAttribute('data-count'));
         btn.setAttribute('aria-pressed', countCheck.ok && countCheck.value === presetVal ? 'true' : 'false');
       }
-      for (const btn of modeBtns) {
-        btn.disabled = locked;
-      }
       renderMergeControls();
     }
 
@@ -1275,7 +1410,6 @@
       revokeObjectUrls();
       previewStrip.innerHTML = '';
       previewStrip.removeAttribute('aria-busy');
-      previewStrip.setAttribute('data-split-mode', splitMode);
 
       const widths = result.slices.map((s) => s.width);
       const minW = Math.min(...widths);
@@ -1295,20 +1429,20 @@
         result.mergedDividers.length > 0
           ? `${result.sliceCount} 等分 · 合并后 ${result.slices.length} 张`
           : `1×${result.sliceCount}`;
-      summaryEl.textContent = `原图尺寸：${result.sourceWidth} × ${result.sourceHeight} px（${result.sourcePixels.toLocaleString()} 像素） · 输出：${result.slices.length} 张 ${formatUpper} 切片（${layoutDesc}，输出尺寸 ${sliceDimLabel}） · 优化：${scaleDesc} · ${encodingDesc}`;
+      summaryEl.textContent = `${result.sourceWidth} × ${result.sourceHeight} px · ${result.slices.length} 张 ${formatUpper} 切片（${layoutDesc}，${sliceDimLabel}） · ${scaleDesc} · ${encodingDesc}`;
       summaryEl.hidden = false;
 
       // One frame height for the whole group so merged (wider) slices still line up as a continuous strip
       const ratios = result.slices.map((s) => s.width / s.height);
       const maxRatio = Math.max(...ratios);
-      const frameHeight = 150 * maxRatio > 220 ? Math.max(8, Math.round(220 / maxRatio)) : 150;
+      const frameHeight = 190 * maxRatio > 260 ? Math.max(8, Math.round(260 / maxRatio)) : 190;
 
       // 轮播裁边 hint only: it never blocks merging or filling and never changes the slices
       const cropFractions = carouselCrop.carouselCropFractions(ratios);
       const croppedNumbers = cropFractions.flatMap((crop, i) => (crop > 0 ? [i + 1] : []));
       cropSummaryEl.textContent =
         croppedNumbers.length > 0
-          ? `按 X 网页端多图轮播，第 ${croppedNumbers.join('、')} 张切片会被居中裁掉左右边缘（预览中已标出被裁区域）。仅作提示，不影响合并或填入。`
+          ? `按 X 网页端多图轮播，第 ${croppedNumbers.join('、')} 张切片会被居中裁掉左右边缘。`
           : '';
       cropRowEl.hidden = croppedNumbers.length === 0;
       cropSummaryEl.removeAttribute('aria-busy');
@@ -1327,6 +1461,7 @@
         const card = document.createElement('div');
         card.className = 'slice-card';
         card.setAttribute('data-slice-name', slice.fileName);
+        card.title = `${slice.fileName} · ${slice.width}×${slice.height} px · ${formatBytes(slice.bytes)}`;
 
         const frame = document.createElement('div');
         frame.className = 'slice-frame';
@@ -1352,43 +1487,33 @@
         }
 
         // A merged slice spans 等分 regions start..end; mark each original 分割线 inside it for 拆回
-        if (splitMode === 'free') {
-          const start = i === 0 ? 0 : keptDividers[i - 1];
-          const end = i < keptDividers.length ? keptDividers[i] : result.sliceCount;
-          const startX = equalSplitX(result.sourceWidth, result.sliceCount, start);
-          const spanW = equalSplitX(result.sourceWidth, result.sliceCount, end) - startX;
-          const lines = [];
-          for (let k = start + 1; k < end; k++) {
-            lines.push({ k, x: (frameWidth * (equalSplitX(result.sourceWidth, result.sliceCount, k) - startX)) / spanW });
-          }
-          lines.forEach(({ k, x }, j) => {
-            // Up to 16 px wide, but never past the frame or halfway to a neighbouring line
-            const leftRoom = j === 0 ? x : (x - lines[j - 1].x) / 2;
-            const rightRoom = j === lines.length - 1 ? frameWidth - x : (lines[j + 1].x - x) / 2;
-            const half = Math.min(8, leftRoom, rightRoom);
-            const line = document.createElement('button');
-            line.type = 'button';
-            line.className = 'merged-divider';
-            line.setAttribute('data-divider', String(k));
-            line.setAttribute('aria-label', `沿第 ${j + 1} 条原有分割线拆回第 ${i + 1} 张切片`);
-            line.title = '沿原有分割线拆回两张切片';
-            line.style.left = `${x - half}px`;
-            line.style.width = `${2 * half}px`;
-            line.innerHTML = '<span class="unmerge-mark" aria-hidden="true">＋</span>';
-            line.addEventListener('click', () => unmergeDivider(k));
-            frame.appendChild(line);
-          });
+        const start = i === 0 ? 0 : keptDividers[i - 1];
+        const end = i < keptDividers.length ? keptDividers[i] : result.sliceCount;
+        const startX = equalSplitX(result.sourceWidth, result.sliceCount, start);
+        const spanW = equalSplitX(result.sourceWidth, result.sliceCount, end) - startX;
+        const lines = [];
+        for (let k = start + 1; k < end; k++) {
+          lines.push({ k, x: (frameWidth * (equalSplitX(result.sourceWidth, result.sliceCount, k) - startX)) / spanW });
         }
+        lines.forEach(({ k, x }, j) => {
+          // Up to 16 px wide, but never past the frame or halfway to a neighbouring line
+          const leftRoom = j === 0 ? x : (x - lines[j - 1].x) / 2;
+          const rightRoom = j === lines.length - 1 ? frameWidth - x : (lines[j + 1].x - x) / 2;
+          const half = Math.min(8, leftRoom, rightRoom);
+          const line = document.createElement('button');
+          line.type = 'button';
+          line.className = 'merged-divider';
+          line.setAttribute('data-divider', String(k));
+          line.setAttribute('aria-label', `沿第 ${j + 1} 条原有分割线拆回第 ${i + 1} 张切片`);
+          line.title = '沿原有分割线拆回两张切片';
+          line.style.left = `${x - half}px`;
+          line.style.width = `${2 * half}px`;
+          line.innerHTML = '<span class="unmerge-mark" aria-hidden="true">＋</span>';
+          line.addEventListener('click', () => unmergeDivider(k));
+          frame.appendChild(line);
+        });
 
-        const meta = document.createElement('div');
-        meta.className = 'slice-meta';
-        meta.innerHTML = `
-          <div class="slice-name">${slice.fileName}</div>
-          <div>${slice.width}×${slice.height} px</div>
-          <div>${formatBytes(slice.bytes)}</div>
-        `;
-
-        card.append(frame, meta);
+        card.append(frame);
         if (cropFractions[i] > 0) {
           const cropNote = document.createElement('div');
           cropNote.className = 'carousel-crop-note';
@@ -1397,7 +1522,7 @@
         }
         previewStrip.appendChild(card);
 
-        if (splitMode === 'free' && i < result.slices.length - 1) {
+        if (i < result.slices.length - 1) {
           const divider = document.createElement('button');
           divider.type = 'button';
           divider.className = 'slice-divider';
@@ -1495,19 +1620,9 @@
         // A success clears any earlier 超出原图宽度 / 缩放后零尺寸 error, e.g. after a merge failed and the mode switched back
         updateSliceCountVisuals({ ok: true, value: plan.sliceCount });
         renderPreview(result);
+        syncFileGroupState();
         submitBtn.disabled = false;
-        const scaleSummary = result.scaled
-          ? `已等比缩小（${formatScalePercent(result.scale)}）`
-          : '未缩小';
-        const formatSummary = result.lossy
-          ? `JPEG 有损编码（质量参数 ${result.jpegQuality.toFixed(2)}）`
-          : 'PNG 无损编码';
-        setStatus(
-          'success',
-          isReplaceMode
-            ? `已从发帖框内图片生成 ${result.slices.length} 张切片（${scaleSummary} · ${formatSummary}），请核对上方实际最终切片预览、尺寸和体积后点击“确认替换并填入发帖框”（确认前不会移除原附件）。`
-            : `已从原图生成 ${result.slices.length} 张切片（${scaleSummary} · ${formatSummary}），请核对上方实际最终切片预览、尺寸和体积后点击“填入发帖框”。`
-        );
+        setStatus('success', '');
       } catch (err) {
         if (controller.signal.aborted || isClosed || targetInvalidated || token !== activeTaskToken) {
           return;
@@ -1529,6 +1644,7 @@
           fileInput.value = '';
           // Merges belong to the dropped 原图
           mergedDividers.clear();
+          syncFileGroupState();
           if (isReplaceMode) {
             sliceCountInput.disabled = true;
             updateSliceCountVisuals(parseSliceCountInput(sliceCountInput.value));
@@ -1612,8 +1728,8 @@
         setStatus(
           'neutral',
           isReplaceMode
-            ? '发帖框内图片不支持切分且未作任何改动，请关闭窗口后手动处理或改用本地原文件。'
-            : `已设置切片数量为 ${countCheck.value} 张，请选择一张本地静态原图。`
+            ? '发帖框内图片不支持切分，请关闭后改用本地原图。'
+            : ''
         );
         return;
       }
@@ -1662,23 +1778,26 @@
 
       if (!files || files.length === 0) {
         currentFile = null;
+        syncFileGroupState();
         const countCheck = parseSliceCountInput(sliceCountInput.value);
         updateSliceCountVisuals(countCheck);
         if (!countCheck.ok) {
           setStatus('error', countCheck.message);
         } else {
-          setStatus('neutral', '已取消选图，请选择一张本地静态原图。');
+          setStatus('neutral', '');
         }
         return;
       }
 
       if (files.length > 1) {
         currentFile = null;
-        setStatus('error', '一次只能选择 1 张原图，请重新选择单张静态位图。');
+        syncFileGroupState();
+        setStatus('error', '一次只能选择 1 张原图。');
         return;
       }
 
       currentFile = files[0];
+      syncFileGroupState();
       const countCheck = parseSliceCountInput(sliceCountInput.value);
       updateSliceCountVisuals(countCheck);
 
@@ -1720,9 +1839,10 @@
       dialogEl.focus();
       fileInput.disabled = true;
       sliceCountInput.disabled = true;
+      syncFileGroupState();
       decreaseBtn.disabled = true;
       increaseBtn.disabled = true;
-      for (const btn of [...presetBtns, ...modeBtns]) {
+      for (const btn of presetBtns) {
         btn.disabled = true;
       }
       renderMergeControls();
@@ -1750,6 +1870,7 @@
         }
         fileInput.disabled = false;
         sliceCountInput.disabled = false;
+        syncFileGroupState();
         updateSliceCountVisuals(countCheck);
         submitBtn.disabled = false;
         setStatus('error', preValidation.message);
@@ -2095,6 +2216,17 @@
     }
 
     fileInput.addEventListener('change', handleFileChange);
+    fileGroupEl.addEventListener('dragenter', () => {
+      if (!fileInput.disabled) fileGroupEl.classList.add('is-dragover');
+    });
+    fileGroupEl.addEventListener('dragleave', (event) => {
+      if (!fileGroupEl.contains(event.relatedTarget)) {
+        fileGroupEl.classList.remove('is-dragover');
+      }
+    });
+    fileGroupEl.addEventListener('drop', () => {
+      fileGroupEl.classList.remove('is-dragover');
+    });
     sliceCountInput.addEventListener('input', handleSliceCountChange);
     sliceCountInput.addEventListener('change', () => {
       if (sliceCountInput.value !== lastProcessedCountRaw) {
@@ -2121,9 +2253,6 @@
         handleSliceCountChange();
       });
     }
-    for (const btn of modeBtns) {
-      btn.addEventListener('click', () => setSplitMode(btn.getAttribute('data-split-mode')));
-    }
     previewStrip.addEventListener('focusin', revealFocusedDivider);
     clearMergesBtn.addEventListener('click', clearMerges);
     fixCropBtn.addEventListener('click', fixCarouselCrop);
@@ -2138,34 +2267,33 @@
     });
     XSlicer.slicerKeyHandler = handleKey;
 
-    renderSplitMode();
     if (initialError) {
       fileInput.disabled = true;
       sliceCountInput.disabled = true;
+      syncFileGroupState();
       updateSliceCountVisuals({ ok: true, value: DEFAULT_SLICE_COUNT });
       cancelBtn.textContent = '关闭';
       setStatus('error', initialError);
       cancelBtn.focus();
     } else if (isReplaceMode) {
       fileInput.disabled = true;
-      fileGroupEl.hidden = true;
+      syncFileGroupState();
       const sourceName = inComposerSource.fileName || 'composer-image';
       const dimText =
         inComposerSource.naturalWidth > 0 && inComposerSource.naturalHeight > 0
-          ? ` · 预览 ${inComposerSource.naturalWidth}×${inComposerSource.naturalHeight} px`
+          ? ` · ${inComposerSource.naturalWidth}×${inComposerSource.naturalHeight}`
           : '';
       sourceBannerEl.hidden = false;
-      sourceBannerEl.textContent = `来源：当前发帖框内图片（${sourceName}${dimText}） · 确认后将替换该原附件并保留已有文案；取消或关闭不会改动原附件。`;
+      sourceBannerEl.textContent = `发帖框原图 · ${sourceName}${dimText}`;
+      sourceBannerEl.title = sourceBannerEl.textContent;
       updateSliceCountVisuals({ ok: true, value: DEFAULT_SLICE_COUNT });
       sliceCountInput.focus();
       startTargetWatch();
       scheduleSliceGeneration(inComposerSource.sourceFile, currentPlan(), ++activeTaskToken);
     } else {
+      syncFileGroupState();
       updateSliceCountVisuals({ ok: true, value: DEFAULT_SLICE_COUNT });
-      setStatus(
-        'neutral',
-        '请选择一张本地静态原图，默认左右等分为 8 张（可调 2～20 张），切片预览与生成全部在本地完成；目标发帖框已有文案将完整保留。'
-      );
+      setStatus('neutral', '');
       fileInput.focus();
       startTargetWatch();
     }

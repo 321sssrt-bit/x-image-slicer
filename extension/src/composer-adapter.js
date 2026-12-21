@@ -15,7 +15,7 @@
   function queryEditorTextboxes(root) {
     const candidates = Array.from(
       root.querySelectorAll(
-        '[data-testid^="tweetTextarea_"][role="textbox"], [role="textbox"][contenteditable="true"], textarea[data-testid^="tweetTextarea_"], textarea'
+        '[data-testid^="tweetTextarea_"][role="textbox"], [role="textbox"][contenteditable]:not([contenteditable="false"]), textarea[data-testid^="tweetTextarea_"], textarea'
       )
     ).filter((el) => !isExtensionOwnedNode(el));
     return candidates.filter((el) => !candidates.some((other) => other !== el && el.contains(other)));
@@ -1283,16 +1283,16 @@
     }
     .feedback {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      gap: 8px;
+      padding: 7px 10px 7px 12px;
+      border-radius: 12px;
       border: 1px solid #cfd9de;
       background: #f7f9f9;
       color: #0f1419;
       font-size: 13px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
     .feedback[data-tone="success"] {
       background: #ecfdf3;
@@ -2150,7 +2150,7 @@
               orderStatus: 'confirmed',
               count: readyCount,
               hasDraft: preSubmitDraftText.length > 0,
-              message: `已填入 ${readyCount} 张切片${replaceLabel}，等待发布${draftLabel}。请核对顺序与画面后手动点击发布按钮。`
+              message: `已填入 ${readyCount} 张切片${replaceLabel}，等待发布${draftLabel}`
             });
           } finally {
             evaluatingOrder = false;
