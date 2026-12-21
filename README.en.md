@@ -10,8 +10,15 @@
 [🇨🇳 简体中文 (README.zh-CN.md)](README.zh-CN.md) | **English** | [Main README](README.md) | [Privacy Policy](PRIVACY.md)
 
 <p align="center">
-  <img src="docs/demo.gif" width="820" alt="X Image Slicer Demo: 60MP 1x5 centered composition and 1x20 sunset cloud-sea carousel" />
+  <img src="docs/demo.gif" width="820" alt="X Image Slicer v0.1.2 Demo: native scissors button, compact modal 1x5 centered composition and 1x20 cloud-sea sunset carousel" />
 </p>
+
+## 📸 UI Showcase
+
+| Native Scissors Entry & Single-Line Ready Strip | Compact X-Styled Modal & Direct Divider Merge |
+| :---: | :---: |
+| <img src="docs/ui-composer.png" width="440" alt="X composer scissors button and compact ready banner" /> | <img src="docs/ui-merged.png" width="440" alt="Compact X-styled modal with merged slices preview" /> |
+| **`24×24px` Scissors Icon beside Post**: aligned with X's counter ring & `+` button, with a sleek one-line ready notice | **Fixed-Size 3-Band Compact Modal**: zero jump between empty/preview/merged states; click any `×` seam to merge or `＋` to split back |
 
 ---
 
@@ -43,10 +50,10 @@
 
 ## 🎬 Live Demos: Golden Presets in Action
 
-| `1×5` Centered Subject (`60.1MP` City Dusk) | `1×20` Full-Limit Scroll (`34.4MP` Cloud Sea) |
+| `1×5` Centered Subject (City Dusk) | `1×20` Full-Limit Scroll (Sunset Cloud Sea) |
 | :---: | :---: |
 | <img src="docs/slice-5.gif" width="440" alt="1x5 City Dusk Slicing Demo" /> | <img src="docs/slice-20.gif" width="440" alt="1x20 Sunset Cloud Sea Slicing Demo" /> |
-| **Default 8 → 1-Click 5 Slices**: Places the glowing landmark tower dead-center in Slice #3 | **Fills X's 20-Image Limit**: Seamless scroll from deep twilight indigo to golden sunset |
+| **Default 8 → 1-Click 5 Slices**: Places the glowing golden landmark dead-center in Slice #3 | **Fills X's 20-Image Limit**: Seamless scroll from deep twilight indigo to golden sunset |
 
 ### 💡 Quick Reference: Recommended Slice Counts
 

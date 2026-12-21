@@ -29,6 +29,7 @@ const GIF_FPS = 10;
 
 const args = process.argv.slice(2);
 const PUBLISH = args.includes('--publish');
+const CLEANUP = args.includes('--cleanup');
 const ONLY = (args.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
 const [img5, img20] = args.filter((a) => !a.startsWith('--'));
 
@@ -282,7 +283,7 @@ async function recordScene(context, scene) {
 
   // 3. 选图（文件选择框由脚本代填）
   const chooserPromise = page.waitForEvent('filechooser');
-  await moveAndClick(page, modal.locator('label[for="xslicer-file-input"]'));
+  await moveAndClick(page, modal.locator('.file-group'));
   const chooser = await chooserPromise;
   await chooser.setFiles(scene.image);
   const submit = modal.locator('[data-action="submit"]');
@@ -293,9 +294,19 @@ async function recordScene(context, scene) {
   // 4. 切到目标档位
   await moveAndClick(page, modal.locator(`[data-action="preset-count"][data-count="${scene.preset}"]`));
   await rec.waitFor(
-    modal
-      .locator('.slice-badge', { hasText: `1×${scene.preset}` })
-      .waitFor({ timeout: 30000 })
+    page
+      .waitForFunction(
+        (n) => {
+          const h = document.querySelector('#x-slicer-modal-host');
+          const sr = h?.shadowRoot;
+          return (
+            sr?.querySelectorAll('.slice-card').length === n &&
+            sr?.querySelector('.status')?.getAttribute('data-tone') === 'success'
+          );
+        },
+        scene.preset,
+        { timeout: 180000 }
+      )
       .then(() => submitReady.waitFor({ timeout: 180000 })),
     `重新切分（${scene.preset} 张）`
   );
@@ -397,6 +408,20 @@ async function recordScene(context, scene) {
   }
 
   const result = await rec.stop();
+  if (PUBLISH && CLEANUP && postUrl) {
+    try {
+      const tweet = page.locator('article[data-testid="tweet"]').first();
+      await tweet.locator('[data-testid="caret"]').click({ timeout: 8000 });
+      await sleep(300);
+      await page.locator('[role="menuitem"]').filter({ hasText: /删除|Delete/i }).first().click({ timeout: 8000 });
+      await sleep(300);
+      await page.locator('[data-testid="confirmationSheetConfirm"]').click({ timeout: 8000 });
+      await sleep(1500);
+      console.log(`  已删除测试帖：${postUrl}`);
+    } catch (err) {
+      console.error(`  删除测试帖失败 (${postUrl}): ${err.message}`);
+    }
+  }
   await page.close(); // 空跑时直接关页面：草稿不保存、不发布
   return { ...result, postUrl };
 }
